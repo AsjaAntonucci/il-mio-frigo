@@ -1,0 +1,211 @@
+/* Un frigo anni '50: sportello smaltato, interno illuminato, ripiani di vetro con i cartellini.
+   Vietati grid, gap nei flex, sticky e filter: le WebView dei tablet vecchi non li hanno. */
+:root {
+  --smalto: #8CCBC6; --smalto-scuro: #5FA8A6; --inchiostro: #12323F; --tenue: #3F5D68;
+  --pomodoro: #C92F1C; --senape: #F7C325; --basilico: #23783F; --blu: #14526B; --carta: #FFFEF9;
+  --riga: 264px;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: flex; background: var(--smalto); color: var(--inchiostro); font: 18px/1.4 Roboto, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3, .data, nav { font-family: "Roboto Condensed", sans-serif-condensed, "Arial Narrow", Roboto, sans-serif; }
+h1 { font-size: 42px; line-height: 1.08; letter-spacing: -.5px; }
+h2 { font-size: 24px; line-height: 1.2; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus { outline: 3px solid var(--blu); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: 0; }
+
+/* Sportello all'avvio */
+#porta { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: hidden; perspective: 1800px; }
+#porta div { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform-origin: 0 50%; background: linear-gradient(100deg, #6DB5B1 0, #A9DDD9 30%, #8CCBC6 60%, #5FA8A6 100%); box-shadow: inset 0 0 0 10px rgba(255,255,255,.28), inset 0 0 60px rgba(0,60,70,.3); animation: apri 1.500s .45s cubic-bezier(.6,0,.3,1) forwards; }
+#porta div::after { content: ""; position: absolute; right: 48px; top: 30%; width: 26px; height: 40%; border-radius: 13px; background: linear-gradient(90deg, #8E9DA4, #fff 35%, #C5D0D5 60%, #7C8B92); box-shadow: 0 6px 14px rgba(0,40,50,.45); }
+#porta span { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font: bold 84px/1.2 "Segoe Script", cursive; color: #fff; text-shadow: 0 2px 0 #7C8B92, 0 5px 10px rgba(0,40,50,.4); }
+@keyframes apri { to { transform: rotateY(-112deg); } }
+
+nav { flex: none; width: 124px; display: flex; flex-direction: column; padding: 14px 10px; background: linear-gradient(90deg, #A9DDD9, var(--smalto) 45%, var(--smalto-scuro)); border-right: 5px solid #DCE6EA; box-shadow: 4px 0 16px rgba(0,50,60,.35); position: relative; z-index: 2; }
+nav button { display: block; width: 100%; padding: 13px 4px; margin-bottom: 8px; border-radius: 14px; font-size: 19px; font-weight: bold; }
+nav svg { width: 38px; height: 38px; display: block; margin: 0 auto 4px; }
+nav button[aria-current] { background: var(--carta); color: var(--blu); box-shadow: 0 3px 8px rgba(0,50,60,.3); }
+nav .scan { margin-top: auto; margin-bottom: 0; background: linear-gradient(#FFDB5C, var(--senape)); padding: 20px 4px; box-shadow: 0 5px 0 #B98600, 0 9px 16px rgba(0,50,60,.35); }
+nav .scan svg { width: 48px; height: 48px; }
+nav .scan:active { transform: translateY(4px); box-shadow: 0 1px 0 #B98600; }
+
+/* Gli ambienti */
+main { flex: 1; min-width: 0; overflow-y: auto; padding: 26px 32px 40px; background-color: #DCEAF0; }
+.scena-frigo { background-image: linear-gradient(rgba(255,255,255,.95), rgba(255,255,255,0) 90px), radial-gradient(ellipse at 50% 0, #fff 0, rgba(255,255,255,.75) 35%, rgba(255,255,255,0) 75%), repeating-linear-gradient(90deg, rgba(20,82,107,.05) 0, rgba(20,82,107,.05) 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 64px), linear-gradient(#E3F0F5, #B4D0DB); }
+.scena-freezer { background-image: radial-gradient(circle at 0 0, #fff 0, rgba(255,255,255,0) 340px), radial-gradient(circle at 100% 0, #fff 0, rgba(255,255,255,0) 420px), radial-gradient(circle at 100% 100%, rgba(255,255,255,.95) 0, rgba(255,255,255,0) 300px), linear-gradient(#CBE6F7, #8DBFE0); }
+.scena-dispensa { background-image: radial-gradient(ellipse at 50% 0, rgba(255,244,205,.95) 0, rgba(255,244,205,0) 70%), repeating-linear-gradient(90deg, rgba(60,80,40,.12) 0, rgba(60,80,40,.12) 2px, rgba(0,0,0,0) 2px, rgba(0,0,0,0) 110px), linear-gradient(#D3DFC2, #A9BD93); }
+.scena-cucina { background-image: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,0) 200px), linear-gradient(90deg, rgba(255,255,255,.75) 4px, rgba(0,0,0,0) 4px), linear-gradient(rgba(255,255,255,.75) 4px, rgba(0,0,0,0) 4px); background-color: #C5DFE3; background-size: 100% 100%, 92px 92px, 92px 92px; }
+.scena-porta { background-image: linear-gradient(100deg, rgba(255,255,255,.4) 0, rgba(255,255,255,0) 35%, rgba(255,255,255,.22) 60%, rgba(0,70,80,.2) 100%); background-color: var(--smalto); }
+
+.testa { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+.testa > div { min-width: 0; padding-right: 16px; }
+.testa p { color: var(--tenue); font-size: 19px; margin-top: 4px; }
+.testa .btn { flex: none; }
+.btn { min-height: 54px; padding: 10px 20px; border-radius: 12px; background: #fff; border: 2px solid var(--blu); color: var(--blu); font-weight: 500; }
+.btn:active { background: #DCEAF0; }
+.btn.pieno { background: var(--blu); color: #fff; }
+.btn.pieno:active { background: #0D3B4E; }
+.btn.largo { width: 100%; padding: 8px 10px; }
+.btn.rosso { border-color: var(--pomodoro); color: var(--pomodoro); }
+.fila { display: flex; flex-wrap: wrap; margin: 0 -10px -10px 0; }
+.fila > * { margin: 0 10px 10px 0; }
+.scelta button { min-height: 52px; padding: 8px 22px; border-radius: 26px; background: rgba(255,255,255,.75); font-weight: 500; }
+.scelta button[aria-pressed=true] { background: var(--blu); color: #fff; }
+
+/* Suggerimento per la cena: un foglietto con la calamita */
+.idea { display: flex; align-items: center; width: 100%; text-align: left; background: var(--carta); border-radius: 4px 4px 22px 4px; padding: 12px 20px 12px 14px; margin: 18px 0 6px; box-shadow: 0 6px 16px rgba(18,50,63,.22); position: relative; }
+.idea::before { content: ""; position: absolute; top: -9px; left: 50%; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF9A85, var(--pomodoro) 60%); box-shadow: 0 3px 5px rgba(0,0,0,.35); }
+.idea .fig { width: 60px; height: 60px; margin-right: 6px; }
+.idea > div { flex: 1; min-width: 0; padding: 0 12px; }
+.idea p { color: var(--tenue); }
+.idea strong { flex: none; color: #fff; background: var(--blu); border-radius: 12px; padding: 12px 18px; font-weight: 500; }
+
+/* Il ripiano si ripete a ogni riga di prodotti: altezza riga fissa = --riga */
+.ripiano { margin-top: 22px; }
+.ripiano h2 { display: inline-block; }
+.merce { display: flex; flex-wrap: wrap; margin: 0 -32px; padding: 0 24px; background-size: 100% 264px; background-size: 100% var(--riga);
+  background-image: linear-gradient(rgba(0,0,0,0) 134px, rgba(255,255,255,.55) 134px, rgba(190,226,232,.85) 158px, #E9FAFC 158px, #7CC3CC 161px, #4C9AA6 171px, rgba(18,50,63,.28) 171px, rgba(18,50,63,0) 194px); }
+.scena-freezer .merce { background-image: linear-gradient(rgba(0,0,0,0) 134px, rgba(255,255,255,.95) 134px, #E4F4FD 158px, #fff 158px, #C3E2F4 171px, rgba(20,70,110,.3) 171px, rgba(20,70,110,0) 194px); }
+.scena-dispensa .merce { background-image: linear-gradient(rgba(0,0,0,0) 134px, #D9A868 134px, #C48E4C 158px, #E2B679 158px, #A8712F 162px, #8A5820 174px, rgba(50,35,10,.35) 174px, rgba(50,35,10,0) 198px); }
+.cosa { width: 172px; height: 264px; height: var(--riga); padding: 0 8px; display: block; text-align: center; position: relative; }
+.palco { display: flex; align-items: flex-end; justify-content: center; height: 152px; position: relative; }
+.palco::before { content: ""; position: absolute; bottom: -5px; left: 20%; right: 20%; height: 12px; border-radius: 50%; background: radial-gradient(ellipse, rgba(18,50,63,.45), rgba(18,50,63,0) 70%); }
+.palco .fig { width: 112px; height: 118px; position: relative; transition: transform .18s; }
+.palco .foto { height: 124px; }
+.cosa:active .fig { transform: translateY(-10px) scale(1.06); }
+.pezzi { position: absolute; right: 8px; top: 30px; min-width: 40px; height: 40px; line-height: 40px; padding: 0 8px; border-radius: 20px; background: var(--blu); color: #fff; font-weight: bold; }
+.cartellino { display: flex; flex-direction: column; align-items: center; height: 92px; margin-top: 10px; padding: 8px 6px 0; background: var(--carta); border-radius: 5px; box-shadow: 0 4px 9px rgba(18,50,63,.3); position: relative; }
+.nome { font-weight: 500; font-size: 17px; line-height: 21px; max-height: 42px; overflow: hidden; word-wrap: break-word; max-width: 100%; }
+.marca { display: block; color: var(--blu); font-size: 16px; line-height: 21px; font-weight: bold; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.data { display: inline-block; padding: 2px 11px; border-radius: 4px; font-size: 18px; line-height: 25px; font-weight: bold; background: var(--basilico); color: #fff; white-space: nowrap; }
+.cartellino .data { position: absolute; bottom: -12px; box-shadow: 0 2px 4px rgba(18,50,63,.3); }
+.data.l3 { background: var(--senape); color: var(--inchiostro); }
+.data.l0, .data.l1, .data.lx { background: var(--pomodoro); }
+.fig { display: block; flex: none; }
+.fig svg, .fig img { display: block; width: 100%; height: 100%; }
+.foto img { object-fit: contain; background: #fff; border-radius: 8px; padding: 4px; box-shadow: 0 2px 6px rgba(18,50,63,.3); }
+.vuoto { height: 264px; height: var(--riga); padding: 84px 8px 0; font-size: 20px; }
+
+/* Ricette: tovaglia a quadretti, piatto e ingredienti */
+.ricette { display: flex; flex-wrap: wrap; margin: 0 -18px 0 0; }
+.ricetta { width: 33.33%; width: calc(33.33% - 18px); margin: 0 18px 18px 0; text-align: left; background: var(--carta); border-radius: 16px; overflow: hidden; padding: 0 0 16px; box-shadow: 0 5px 14px rgba(18,50,63,.2); display: flex; flex-direction: column; }
+.ricetta:active { transform: scale(.985); }
+.ricetta > :not(.tovaglia) { display: block; margin: 6px 18px 0; }
+.ricetta h2 { font-size: 25px; }
+.usa { color: var(--basilico); font-weight: 500; }
+.nota, .ricetta small { color: var(--tenue); font-size: 17px; }
+.tovaglia { display: flex; align-items: center; justify-content: center; width: 100%; height: 138px; position: relative; background-color: #fff; background-size: 34px 34px; }
+.t0 { background-image: linear-gradient(90deg, rgba(201,47,28,.42) 50%, rgba(0,0,0,0) 50%), linear-gradient(rgba(201,47,28,.42) 50%, rgba(0,0,0,0) 50%); }
+.t1 { background-image: linear-gradient(90deg, rgba(20,110,150,.4) 50%, rgba(0,0,0,0) 50%), linear-gradient(rgba(20,110,150,.4) 50%, rgba(0,0,0,0) 50%); }
+.t2 { background-image: linear-gradient(90deg, rgba(35,120,63,.36) 50%, rgba(0,0,0,0) 50%), linear-gradient(rgba(35,120,63,.36) 50%, rgba(0,0,0,0) 50%); }
+.t3 { background-image: linear-gradient(90deg, rgba(240,170,10,.5) 50%, rgba(0,0,0,0) 50%), linear-gradient(rgba(240,170,10,.5) 50%, rgba(0,0,0,0) 50%); }
+.piatto { display: flex; align-items: center; justify-content: center; min-width: 200px; height: 118px; padding: 0 34px; border-radius: 59px; background: #fff; box-shadow: 0 5px 12px rgba(18,50,63,.35), inset 0 0 0 9px #fff, inset 0 0 0 11px #D8E4E9; }
+.piatto .fig { width: 60px; height: 60px; margin: 0 -2px; }
+
+/* Foglietti attaccati allo sportello */
+.foglietto { background: var(--carta); max-width: 760px; margin: 14px auto 0; padding: 34px 30px 26px; position: relative; box-shadow: 0 10px 24px rgba(0,50,60,.35); border-radius: 3px 3px 34px 3px; }
+.foglietto::before { content: ""; position: absolute; top: -13px; left: 50%; margin-left: -17px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE79A, var(--senape) 55%, #C99400); box-shadow: 0 4px 7px rgba(0,0,0,.35); }
+.righe { list-style: none; padding: 0; }
+.foglio .righe { padding: 0; }
+.righe li { display: flex; align-items: center; min-height: 66px; border-bottom: 2px solid #CFE3EA; }
+.righe .t { flex: 1; min-width: 0; text-align: left; padding: 14px 8px 14px 0; font-size: 20px; }
+.righe .fig { width: 46px; height: 46px; margin-right: 14px; }
+.righe .fatto { text-decoration: line-through; color: var(--tenue); }
+.aggiungi { display: flex; margin-bottom: 14px; }
+.aggiungi input { flex: 1; margin-right: 10px; min-width: 0; }
+.barra { display: flex; height: 58px; border-radius: 12px; overflow: hidden; margin: 6px 0 24px; font-weight: bold; }
+.barra span { display: flex; align-items: center; justify-content: center; min-width: 58px; background: var(--basilico); color: #fff; padding: 0 12px; white-space: nowrap; overflow: hidden; }
+.barra .via { background: var(--pomodoro); }
+
+/* Finestre */
+#layer:empty { display: none; }
+#layer { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; background: rgba(8,36,48,.74); display: flex; overflow-y: auto; padding: 22px; }
+.foglio { margin: auto; width: 100%; max-width: 720px; background: #EEF6F9; border-radius: 20px; padding: 26px 28px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,20,30,.5); flex: none; animation: su .22s ease-out; }
+@keyframes su { from { transform: translateY(24px); opacity: .3; } }
+.foglio.avviso, .foglio.modulo { max-width: 880px; }
+.modulo .testa { align-items: center; margin-bottom: 0; }
+.modulo .testa h1 { padding-right: 14px; }
+.modulo .testa > .fila { padding: 0; }
+.modulo .errore:empty { display: none; }
+.avviso .striscia { background: var(--pomodoro); color: #fff; margin: -26px -28px 18px; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; }
+.striscia .btn { flex: none; margin-left: 14px; border-color: #fff; color: var(--pomodoro); font-weight: bold; }
+.foglio h1 { font-size: 36px; }
+.foglio .azioni { margin-top: 22px; }
+.foglio > .tovaglia { margin: -26px -28px 20px; width: auto; height: 170px; }
+.scheda { display: flex; background: #fff; border-radius: 16px; overflow: hidden; margin-top: 14px; box-shadow: 0 3px 9px rgba(18,50,63,.15); }
+.scheda > .vetrina { flex: none; width: 168px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 26px; min-height: 180px; background: linear-gradient(rgba(0,0,0,0) 0, rgba(0,0,0,0) 100%), linear-gradient(#fff, #C4DEE7); position: relative; }
+.vetrina::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 32px; background: linear-gradient(#DDF2F6 0, #BFE3E9 60%, #5FAAB5 60%, #4C9AA6); }
+.vetrina .fig { width: 124px; height: 128px; position: relative; }
+.scheda > div { flex: 1; min-width: 0; padding: 18px 20px; }
+.scheda h2 { font-size: 28px; }
+.scheda .marca { font-size: 19px; line-height: 26px; }
+.scheda .data { margin-top: 6px; }
+.scheda p { margin: 8px 0 12px; }
+.campo { display: block; margin-top: 16px; }
+.campo > span { display: block; font-weight: 500; margin-bottom: 6px; }
+input, select { width: 100%; min-height: 54px; padding: 8px 14px; border: 2px solid #6F9FAD; border-radius: 12px; background: #fff; }
+.due { display: flex; margin-right: -16px; }
+.due .campo { flex: 1; min-width: 0; margin-right: 16px; }
+.icone { display: flex; flex-wrap: wrap; margin: 14px -10px 0 0; }
+.icone button { width: 20%; width: calc(20% - 10px); margin: 0 10px 10px 0; background: #fff; border-radius: 14px; padding: 12px 4px; font-size: 16px; line-height: 1.2; box-shadow: 0 2px 6px rgba(18,50,63,.14); }
+.icone button:active { background: #DCEAF0; }
+.icone .fig { width: 64px; height: 64px; margin: 0 auto 8px; }
+.foglio ul, .foglio ol { padding-left: 26px; margin: 6px 0 16px; font-size: 19px; }
+.foglio li { margin-bottom: 7px; }
+.errore { color: var(--pomodoro); font-weight: 500; margin-top: 10px; }
+
+/* Collegamento e fotocamera nel browser */
+.testa > .fila { flex: none; padding: 0; }
+.collega { display: flex; align-items: center; margin-top: 14px; }
+.qr { flex: none; width: 300px; background: #fff; border-radius: 12px; margin-right: 24px; }
+.qr svg { display: block; width: 100%; height: auto; }
+.collega p { margin-bottom: 12px; }
+.arrivati { color: var(--basilico); font-weight: bold; }
+.camera video { display: block; width: 100%; height: 56vh; margin-top: 14px; border-radius: 12px; background: #0B2530; object-fit: cover; }
+.btn:disabled { opacity: .5; }
+.righe .btn.rosso { max-width: 190px; }
+input[type=date] { -webkit-appearance: none; min-width: 0; text-align: left; }
+#layer { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+#toast { position: fixed; z-index: 9; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--inchiostro); color: #fff; border-radius: 14px; padding: 8px 10px 8px 22px; display: none; align-items: center; max-width: 92%; box-shadow: 0 8px 20px rgba(0,20,30,.45); }
+#toast.su { display: flex; }
+#toast button { color: var(--senape); font-weight: bold; min-height: 48px; padding: 0 14px; }
+
+@media (max-width: 1050px) { .ricetta { width: 50%; width: calc(50% - 18px); } }
+@media (max-width: 700px) {
+  body { flex-direction: column-reverse; }
+  nav { width: 100%; flex-direction: row; align-items: stretch; padding: 7px; border-right: 0; border-top: 4px solid #DCE6EA; }
+  nav button { margin: 0 2px; padding: 7px 2px; font-size: 16px; }
+  nav svg, nav .scan svg { width: 30px; height: 30px; margin-bottom: 2px; }
+  nav .scan { margin: 0 2px; padding: 7px 2px; box-shadow: 0 3px 0 #B98600; }
+  main { padding: 18px 16px 30px; }
+  h1 { font-size: 32px; }
+  .testa { flex-wrap: wrap; }
+  .testa .btn { margin-top: 10px; }
+  nav { padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
+  .testa > .fila { flex: 0 1 auto; }
+  .collega { display: block; }
+  .qr { margin: 0 auto 14px; max-width: 100%; }
+  .scelta button { padding: 8px 15px; }
+  .merce { margin: 0 -16px; padding: 0 8px; }
+  .cosa { width: 33.33%; padding: 0 5px; }
+  .palco .fig { width: 96px; height: 104px; }
+  .idea strong { display: none; }
+  #layer { padding: 8px; }
+  .foglio { padding: 20px 18px; border-radius: 16px; }
+  .avviso .striscia { padding: 14px 18px; }
+  .avviso .striscia, .foglio > .tovaglia { margin: -20px -18px 16px; }
+  .foglio h1 { font-size: 30px; }
+  .vetrina .fig { width: 92px; height: 96px; }
+  .scheda > div { padding: 14px; }
+  .scheda > .vetrina { width: 118px; padding: 0 0 26px; }
+  .icone button { width: 33.33%; width: calc(33.33% - 10px); }
+  .foglietto { padding: 30px 18px 20px; }
+  #porta span { font-size: 56px; }
+}
+@media (max-width: 480px) { .ricetta { width: 100%; width: calc(100% - 18px); } .cosa { width: 50%; } }
+@media (prefers-reduced-motion: reduce) { #porta { display: none; } .foglio { animation: none; } .palco .fig { transition: none; } }
