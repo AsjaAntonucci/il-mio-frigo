@@ -53,6 +53,8 @@
 
   function guessFood(name, tags, foods) {
     const keys = Object.keys(foods), n = ' ' + String(name).toLowerCase() + ' ';
+    const sure = keys.filter(k => foods[k].w1 && foods[k].w1.test(n))[0];
+    if (sure) return sure;
     let best = 'altro', pos = Infinity;
     // Vince la parola che compare prima: "mozzarella di latte" è mozzarella.
     keys.forEach(k => { if (foods[k].w) { const i = n.search(foods[k].w); if (i >= 0 && i < pos) { pos = i; best = k; } } });
@@ -63,6 +65,21 @@
         if (foods[keys[j]].c && foods[keys[j]].c.test(list[i])) return keys[j];
     return 'altro';
   }
+
+  // Dove va messo: ciò che è surgelato sta in freezer, qualunque cibo sia.
+  function guessPlace(name, tags, food, foods) {
+    if (/surgelat|congelat[ioae](?![a-z])/i.test(name) || (tags || []).indexOf('en:frozen-foods') >= 0) return 'freezer';
+    return (foods[food] || foods.altro).p || 'frigo';
+  }
+  /* Codici imparati, condivisi anche con l'app 3.0: un tipo che non conosce le impedirebbe di aprire il modulo.
+     In `food` va quindi un tipo che conosce, in `cat` quello vero. */
+  function toCatalog(it, foods) {
+    const r = { name: it.name, brand: it.brand, img: it.img, food: it.food };
+    if ((foods[it.food] || {}).n31) { r.food = 'altro'; r.cat = it.food; }
+    if (it.nofoto) r.nofoto = true;
+    return r;
+  }
+  const fromCatalog = r => { const x = Object.assign({}, r); if (x.cat) x.food = x.cat; delete x.cat; return x; };
 
   function suggestExpiry(food, place, today, foods) {
     const f = foods[food] || foods.altro;
@@ -97,6 +114,6 @@
     return b && n.toLowerCase().indexOf(b.toLowerCase()) < 0 ? n + ' ' + b : n;
   }
 
-  const api = { fullName, addDays, daysBetween, todayStr, parsePrintedDate, validEan, isStoreCode, guessFood, suggestExpiry, level, byExp, dueAlerts, markSeen, rankRecipes };
+  const api = { fullName, addDays, daysBetween, todayStr, parsePrintedDate, validEan, isStoreCode, guessFood, guessPlace, toCatalog, fromCatalog, suggestExpiry, level, byExp, dueAlerts, markSeen, rankRecipes };
   if (typeof module !== 'undefined') module.exports = api; else root.Core = api;
 })(this);

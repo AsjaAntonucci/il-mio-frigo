@@ -2,7 +2,7 @@ plugins { id "com.android.application" }
 android {
     namespace "it.casa.frigo"
     compileSdk 35
-    defaultConfig { applicationId "it.casa.frigo"; minSdk 21; targetSdk 34; versionCode 3; versionName "3.0" }
+    defaultConfig { applicationId "it.casa.frigo"; minSdk 21; targetSdk 34; versionCode 4; versionName "3.1.0" }
     // Le schermate stanno in ../app: vengono incluse così come sono.
     sourceSets.main.assets.srcDirs = ["../web"]
     buildTypes { release { signingConfig signingConfigs.debug } }

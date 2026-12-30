@@ -59,7 +59,7 @@ final class Net {
         try { h.setSSLSocketFactory(factory(c)); } catch (GeneralSecurityException e) { throw new IOException(e); }
         h.setConnectTimeout(8000);
         h.setReadTimeout(8000);
-        h.setRequestProperty("User-Agent", "FrigoSmart/1.0 (Android)");
+        h.setRequestProperty("User-Agent", "FrigoSmart/3.1 (Android)");
         return h;
     }
 

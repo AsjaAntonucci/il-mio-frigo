@@ -32,6 +32,9 @@ import javax.net.ssl.HttpsURLConnection;
 /** Guscio: mostra le schermate web incluse e offre fotocamera e notifiche. */
 public class MainActivity extends ComponentActivity {
     private static final String HOST = WebViewAssetLoader.DEFAULT_DOMAIN;
+    /** Gli stessi servizi elencati in app/js/foto.js e nella CSP di app/index.html. */
+    private static final String PHOTOS = "images\\.open(food|beauty|products|petfood)facts\\.org|(upload|thumb)\\.wikimedia\\.org";
+    private static final String LOOKUP = "https://(world\\.open(food|beauty|products|petfood)facts\\.org/(api|cgi)/|search\\.openfoodfacts\\.org/search\\?).*";
     private static final int SCAN = 1;
     private WebView web;
     private boolean ready;
@@ -53,7 +56,7 @@ public class MainActivity extends ComponentActivity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 // Foto dei prodotti: sui vecchi Android passano dalla nostra connessione (vedi Net).
-                if (Build.VERSION.SDK_INT < 26 && "images.openfoodfacts.org".equals(r.getUrl().getHost())) {
+                if (Build.VERSION.SDK_INT < 26 && r.getUrl().getHost() != null && r.getUrl().getHost().matches(PHOTOS)) {
                     try { return new WebResourceResponse("image/jpeg", null, Net.open(MainActivity.this, r.getUrl().toString()).getInputStream()); }
                     catch (IOException e) { return new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(new byte[0])); }
                 }
@@ -138,7 +141,7 @@ public class MainActivity extends ComponentActivity {
         }
         /** Risponde con window.onLookup(url, stato, testo); stato 0 = rete assente. */
         @JavascriptInterface public void lookup(String url) {
-            if (!url.startsWith("https://world.openfoodfacts.org/api/")) return;
+            if (!url.matches(LOOKUP)) return;
             new Thread(() -> {
                 int status = 0;
                 String body = "";

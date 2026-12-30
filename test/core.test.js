@@ -37,6 +37,30 @@ test('riconosce il cibo dal nome, poi dalle categorie', () => {
   a.equal(g('Tonno all\'olio di oliva'), 'tonno');
   a.equal(g('Xyz'), 'altro');
 });
+test('riconosce anche dispensa, surgelati e prodotti non alimentari', () => {
+  const g = (n, t) => C.guessFood(n, t || [], D.FOODS);
+  Object.entries({ 'Olio extravergine di oliva': 'olio', 'Aceto balsamico': 'olio', 'Farina 00': 'farina', 'Zucchero di canna': 'farina', 'Sale grosso': 'farina', 'Caffè Oro': 'caffe', 'Tè verde': 'caffe', 'The freddo alla pesca': 'bevande', 'Tè alla pesca': 'bevande',
+    'Origano': 'spezie', 'Muesli croccante': 'cereali', 'Couscous': 'cereali', 'Patatine classiche': 'snack', 'Crackers salati': 'snack', 'Mandorle sgusciate': 'snack', 'Gelato al caffè': 'gelato', 'Bastoncini Findus': 'surgelati', 'Olive verdi': 'conserve', 'Carciofini sott\'olio': 'conserve',
+    'Tonno sott\'olio': 'tonno', 'Omogeneizzato alla mela': 'bimbi', 'Latte in polvere 1': 'bimbi', 'Bocconcini di manzo per gatti': 'animali', 'Detersivo piatti al limone': 'casa', 'Carta igienica': 'casa', 'Shampoo alla camomilla': 'igiene', 'Integratore di magnesio': 'integratori',
+    'Nutella': 'dolci', 'Coca-Cola Zero': 'bevande', 'Bevanda di avena': 'bevande', 'Patate': 'patate', 'Salmone affumicato': 'pesce', 'Pan di Spagna': 'altro', 'Salame': 'salumi', 'Yogurt ai cereali': 'yogurt', 'Fiocchi di latte': 'latte' }).forEach(([n, k]) => a.equal(g(n), k, n));
+  a.equal(g('Whiskas', ['en:pet-foods']), 'animali'); a.equal(g('Lavazza', ['en:coffees']), 'caffe');
+});
+test('posto proposto: i surgelati in freezer, qualunque cibo siano', () => {
+  const p = (n, t) => C.guessPlace(n, t, C.guessFood(n, t, D.FOODS), D.FOODS);
+  a.equal(p('Piselli surgelati'), 'freezer'); a.equal(p('Merluzzo', ['en:frozen-foods']), 'freezer'); a.equal(p('Gelato'), 'freezer');
+  a.equal(p('Spaghetti'), 'dispensa'); a.equal(p('Latte'), 'frigo'); a.equal(C.guessPlace('X', null, 'inventato', D.FOODS), 'frigo');
+});
+test('catalogo leggibile dall\'app 3.0', () => {
+  const it = { name: 'Caffè', brand: 'Illy', img: '', food: 'caffe' }, r = C.toCatalog(it, D.FOODS);
+  a.equal(r.food, 'altro'); a.equal(r.cat, 'caffe'); a.deepEqual(C.fromCatalog(r), it);
+  a.deepEqual(C.toCatalog({ name: 'Latte', brand: '', img: '', food: 'latte' }, D.FOODS), { name: 'Latte', brand: '', img: '', food: 'latte' });
+  a.equal(C.fromCatalog({ name: 'Vecchio', food: 'pane' }).food, 'pane');
+});
+test('durata plausibile per ogni tipo in ogni posto', () => {
+  Object.keys(D.FOODS).forEach(k => ['frigo', 'freezer', 'dispensa'].forEach(p => a.ok(C.suggestExpiry(k, p, T, D.FOODS) > T, k + ' ' + p)));
+  a.ok(C.suggestExpiry('olio', 'dispensa', T, D.FOODS) > '2027-06-01'); a.ok(C.suggestExpiry('gelato', 'freezer', T, D.FOODS) > '2027-03-01');
+  a.ok(C.suggestExpiry('inventato', 'frigo', T, D.FOODS) > T);
+});
 test('scadenza proposta', () => {
   a.equal(C.suggestExpiry('pollo', 'frigo', T, D.FOODS), '2027-01-01');
   a.ok(C.suggestExpiry('pollo', 'freezer', T, D.FOODS) > '2027-04-01');
