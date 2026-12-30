@@ -1,5 +1,7 @@
 /* n nome (il disegno ha la stessa chiave), d giorni tipici in frigo/dispensa, fz giorni in freezer, p posto,
-   s=1 deperibile (da scaduto non si mangia), w parole nel nome, c categorie Open Food Facts */
+   s=1 deperibile (da scaduto non si mangia), w parole nel nome, c categorie Open Food Facts,
+   w1 parole che contano ovunque siano nel nome ("bocconcini di manzo per gatti"), nf=1 non è cibo,
+   n31=1 tipo nato con la 3.1: l'app 3.0 non lo conosce (vedi Core.toCatalog) */
 (function (root) {
   'use strict';
   const FOODS = {
@@ -40,10 +42,24 @@
     passata: { n: 'Passata e pelati', d: 600, p: 'dispensa', w: /passata|pelati|polpa di pomodoro/, c: /:tomato-purees|:tomato-sauces/, tip: 'Una volta aperta va in frigo e si usa in pochi giorni.' },
     sfoglia: { n: 'Pasta sfoglia, brisée', d: 25, fz: 90, s: 1, w: /sfoglia|bris[eé]e|pasta (per )?pizza|pizza/, c: /:doughs|:pie-doughs|:pizzas$/, tip: 'Svuotafrigo perfetto: torta salata con quello che hai.' },
     salse: { n: 'Salse e sughi', d: 60, w: /\bsals[ae]\b|\bsugo\b|pesto|maionese|ketchup|senape/, c: /:sauces$/, tip: 'Il pesto si congela a cubetti.' },
-    bevande: { n: 'Bevande', d: 120, w: /\bsucc[oh]|birra|\bacqua\b|\bcola\b| tè |aranciata|vino\b/, c: /:beverages$/, tip: 'I succhi si possono congelare in stampini da ghiacciolo.' },
-    dolci: { n: 'Dolci e biscotti', d: 60, p: 'dispensa', w: /cioccolat|biscott|merendin|\btorta\b|budino|crackers?|cereali|gelato|marmellat|confettur/, c: /:snacks$|:desserts$|:biscuits/, tip: 'I biscotti spezzati fanno da base a una cheesecake.' },
+    bevande: { n: 'Bevande', d: 120, w: /\bsucc[oh]|birra|\bacqua\b|\bcola\b|coca.?cola|\bbevand|\bt(h?[eè]) (freddo|al limone|alla pesca)|aranciata|limonata|\bvino\b|spumante|prosecco/, c: /:beverages$/, tip: 'I succhi si possono congelare in stampini da ghiacciolo.' },
+    dolci: { n: 'Dolci e biscotti', d: 60, p: 'dispensa', w: /cioccolat|biscott|merendin|\btorta\b|budino|marmellat|confettur|nutella|\bmiele\b|caramell|crostat|crema (di|alle) nocciol/, c: /:snacks$|:desserts$|:biscuits/, tip: 'I biscotti spezzati fanno da base a una cheesecake.' },
     avanzi: { n: 'Avanzi cucinati', d: 2, fz: 60, s: 1, w: /avanz/, tip: 'Scaldali una sola volta e finché fumano.' },
     pronti: { n: 'Piatti pronti', d: 5, fz: 60, s: 1, w: /pronto|hummus|tofu|sushi/, c: /:meals$/, tip: 'Una volta aperto, finiscilo entro il giorno dopo.' },
+    olio: { n: 'Olio, aceto e condimenti', d: 365, p: 'dispensa', n31: 1, w: /\bolio\b|\baceto\b/, c: /:vegetable-oils|:olive-oils|:vinegars|:fats$/, tip: 'Tienilo al buio e lontano dai fornelli: dura di più.' },
+    farina: { n: 'Farina, zucchero e sale', d: 270, p: 'dispensa', n31: 1, w: /\bfarin[ae]\b|zucchero|\bsale\b|lievito|\bamido\b|fecola|\bsemola\b|polenta|pangrattato/, c: /:flours|:sugars$|:salts$|:baking-powders/, tip: 'Chiudi bene il pacco: umidità e farfalline sono i veri nemici.' },
+    caffe: { n: 'Caffè, tè e tisane', d: 365, p: 'dispensa', n31: 1, w: /caff[eè]|\bt(h?[eè])(?= )|tisan|camomill|\binfus[oi]/, c: /:coffees|:teas$|:herbal-teas/, tip: 'Aperto, tienilo in un barattolo chiuso: perde aroma, non sicurezza.' },
+    spezie: { n: 'Spezie e dadi', d: 700, p: 'dispensa', n31: 1, w: /spezi[ae]\b|\bpepe\b|peperoncino|origano|curcuma|curry|paprika|cannella|zafferano|\bdad[oi]\b|noce moscata/, c: /:spices|:bouillons|:condiments$/, tip: 'Dopo la data perdono profumo: usane un po\' di più.' },
+    cereali: { n: 'Cereali, farro e muesli', d: 270, p: 'dispensa', n31: 1, w: /cereali|muesli|granola|corn ?flakes|fiocchi d.{1,4}(avena|mais|orzo|farro)|\bfarro\b|\borzo\b|cous ?cous|quinoa|bulgur/, c: /:breakfast-cereals|:cereal-grains/, tip: 'Farro e couscous fanno un\'insalata fredda con le verdure da finire.' },
+    snack: { n: 'Snack salati e frutta secca', d: 90, p: 'dispensa', n31: 1, w: /patatine|pop ?corn|tarall|grissin|crackers?|gallette|noccioline|arachidi|mandorl|\bnoci\b|nocciol|pistacch|anacard|\bsnack\b/, c: /:salty-snacks|:nuts$|:crackers|:crisps/, tip: 'I cracker molli tornano croccanti con 5 minuti di forno.' },
+    conserve: { n: 'Olive, sottoli e conserve', d: 500, p: 'dispensa', n31: 1, w: /\bolive\b|\bmais\b|capperi|acciugh|\balici\b/, w1: /^(?!.*(tonno|sgombro)).*(sott.?oli|sott.?acet|giardinier)/, c: /:olives|:pickles|:canned-vegetables|:canned-foods$/, tip: 'Una volta aperto va in frigo, coperto dal suo liquido.' },
+    surgelati: { n: 'Surgelati', d: 2, fz: 240, p: 'freezer', n31: 1, w: /surgelat|congelat[ioae]\b|bastoncini|sofficini/, c: /:frozen-foods$/, tip: 'Scongelato non si ricongela, a meno di averlo cotto.' },
+    gelato: { n: 'Gelato', d: 1, fz: 180, p: 'freezer', n31: 1, w: /\bgelat[oi]\b|sorbett|ghiacciol|semifreddo/, c: /:ice-creams/, tip: 'Con la brina sopra si può mangiare, ma è meno cremoso.' },
+    bimbi: { n: 'Alimenti per bambini', d: 180, p: 'dispensa', n31: 1, w: /omogeneizz|\bpappa\b|svezzament/, w1: /omogeneizz|latte in polvere|latte di (crescita|proseguimento)/, c: /:baby-foods$|:baby-milks/, tip: 'Il vasetto aperto va in frigo e finito entro 24 ore.' },
+    animali: { n: 'Cibo per animali', d: 365, p: 'dispensa', nf: 1, n31: 1, w1: /croccantini|\bper (cani|gatti|cane|gatto|animali|cuccioli)\b|mangime|lettiera/, c: /:pet-foods?|:dog-|:cat-/, tip: 'L\'umido aperto va in frigo e dato entro due giorni.' },
+    casa: { n: 'Casa e pulizia', d: 730, p: 'dispensa', nf: 1, n31: 1, w1: /detersiv|ammorbident|candeggin|sgrassator|brillantant|anticalcare|\bspugn[ae]\b|carta (igienica|casa|forno|assorbente)|scottex|sacch(etti|i) (gelo|freezer|spazzatura|umido|per)|pellicola (trasparente|per)|(foglio|carta|rotolo) .{0,3}alluminio/, tip: 'Tienilo lontano dal cibo e dai bambini.' },
+    igiene: { n: 'Igiene e bellezza', d: 730, p: 'dispensa', nf: 1, n31: 1, w1: /shampoo|bagnoschiuma|docciaschiuma|dentifricio|spazzolin|deodorante|\bsapon[ei]|assorbenti|pannolin|crema (viso|mani|corpo|solare)|collut?torio|cotton ?fioc|\brasoi/, tip: 'Il simbolo del vasetto aperto dice quanti mesi dura dopo l\'apertura.' },
+    integratori: { n: 'Integratori e medicine', d: 365, p: 'dispensa', nf: 1, n31: 1, w1: /integrator|compresse|paracetamolo|ibuprofene|sciroppo (per la )?tosse|\bcerotti\b/, c: /:dietary-supplements/, tip: 'I farmaci scaduti vanno nel contenitore della farmacia.' },
     altro: { n: 'Altro', d: 7, tip: 'Controlla sulla confezione come conservarlo.' }
   };
   const R = (n, t, k, i, s) => ({ n: n, t: t, k: k, i: i, s: s });
@@ -93,7 +109,60 @@
     R('Frullato', 5, ['frutta', 'latte'], ['300 g di frutta', '250 ml di latte', 'miele se serve'], ['Taglia la frutta e frulla tutto. Bevilo subito.']),
     R('Coppa di yogurt e frutta', 5, ['yogurt', 'frutta'], ['2 vasetti di yogurt', 'frutta a pezzi', 'biscotti o cereali'], ['Alterna yogurt, frutta e biscotti sbriciolati.'])
   ];
+  /* Foto scelte a mano per i prodotti senza marca: file di Wikimedia Commons e nomi per cui va bene.
+     Autori e licenze in docs/crediti-foto.md. */
+  const PHOTOS = {
+    banane: ['9/9b/Cavendish_Banana_DS.jpg', 'banane'],
+    bevande: ['c/cf/Apfelsaft_im_Glas.jpg', ''],
+    broccoli: ['0/03/Broccoli_and_cross_section_edit.jpg', 'broccoli'],
+    burro: ['9/94/2023_Mas%C5%82o_w_maselniczce.jpg', 'burro'],
+    caffe: ['5/56/Cup_of_coffee_%28Serbian_cuisine%2C_Grand_kava%29.jpg', 'caffè caffe'],
+    carne: ['a/ae/FoodMeat.jpg', 'carne'],
+    carote: ['a/a2/Vegetable-Carrot-Bundle-wStalks.jpg', 'carote'],
+    casa: ['3/34/Diskflaskor.JPG', ''],
+    cereali: ['8/81/Muesli_texture.jpg', 'muesli'],
+    cipolle: ['a/a2/Mixed_onions.jpg', 'cipolle'],
+    conserve: ['0/08/Olea_europaea_g2.jpg', 'olive'],
+    dolci: ['8/8c/Koekjestrommel_open.jpg', 'biscotti'],
+    farina: ['0/09/Flours.jpg', 'farina'],
+    formaggio: ['2/2f/International_cheese_platters.jpg', 'formaggio'],
+    frutta: ['3/35/Fruit_Platter-_Seasonal_Fruits.jpg', 'frutta'],
+    funghi: ['0/01/ChampignonMushroom.jpg', 'funghi champignon'],
+    gelato: ['d/d6/Gelato_ice_cream.jpg', 'gelato gelati'],
+    insalata: ['a/a5/Iceberg_lettuce_%28IJssla_krop%29.jpg', 'insalata lattuga iceberg'],
+    latte: ['0/0e/Milk_glass.jpg', 'latte'],
+    legumi: ['3/39/Beans_for_sale_%289735849291%29.jpg', 'legumi fagioli'],
+    macinato: ['d/d1/Hackfleisch-1.jpg', 'macinato'],
+    mele: ['a/a6/Pink_lady_and_cross_section.jpg', 'mele'],
+    mozzarella: ['5/57/Mozzarella_di_bufala3.jpg', 'mozzarella'],
+    olio: ['9/9e/Olive_Oil_%28Unsplash%29.jpg', 'olio'],
+    pane: ['c/c7/Korb_mit_Br%C3%B6tchen.JPG', 'pane'],
+    panna: ['b/b3/Lyzka_smietany.JPG', 'panna'],
+    passata: ['0/0f/Tomate_natural_triturado.jpg', 'passata'],
+    pasta: ['3/3f/%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg', 'pasta'],
+    pastafresca: ['4/42/Tortellini_Bolognesi.jpg', 'tortellini'],
+    patate: ['a/ab/Patates.jpg', 'patate'],
+    peperoni: ['8/85/Green-Yellow-Red-Pepper-2009.jpg', 'peperoni'],
+    pesce: ['6/60/Pangasius_meat.jpg', 'pesce'],
+    pollo: ['d/d9/Max%27s_Roasted_Chicken_-_Evan_Swigart.jpg', 'pollo'],
+    pomodori: ['8/89/Tomato_je.jpg', 'pomodori'],
+    pronti: ['2/26/Lasagna_bolognese.jpg', 'lasagne lasagna'],
+    ricotta: ['d/da/Ricotta_fresca.jpg', 'ricotta'],
+    riso: ['a/af/Half_a_cup_of_rice._Brown_rice_is_the_best_choice.JPG', 'riso'],
+    salse: ['c/c9/BasilPesto.JPG', 'pesto'],
+    salumi: ['3/37/Salame_di_Sauris.jpg', 'salame salumi'],
+    sfoglia: ['6/69/Pate_feuilletee.jpg', ''],
+    snack: ['7/7e/Kartoffelchips-1.jpg', 'patatine'],
+    spezie: ['7/76/Morocco%2C_Spices.JPG', 'spezie'],
+    spinaci: ['f/fe/Spinach_leaves.jpg', 'spinaci'],
+    tonno: ['6/6f/Seachicken_mild_hagoromofoods002.jpg', 'tonno'],
+    uova: ['5/56/Eierdoosmet10eierengevuld2010.jpg', 'uova uovo'],
+    verdura: ['5/51/Vegetables.jpg', 'verdura verdure'],
+    yogurt: ['b/b8/Joghurt.jpg', 'yogurt'],
+    zucca: ['5/5c/FrenchMarketPumpkinsB.jpg', 'zucca'],
+    zucchine: ['9/92/CSA-Striped-Zucchini.jpg', 'zucchine']
+  };
   const QUICK = ['insalata', 'pomodori', 'zucchine', 'carote', 'spinaci', 'peperoni', 'broccoli', 'verdura', 'mele', 'banane', 'frutta', 'uova', 'pollo', 'carne', 'pesce', 'pane', 'avanzi', 'altro'];
-  const api = { FOODS, RECIPES, QUICK };
+  const api = { FOODS, RECIPES, QUICK, PHOTOS };
   if (typeof module !== 'undefined') module.exports = api; else root.Data = api;
 })(this);

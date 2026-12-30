@@ -1,7 +1,7 @@
 /* Un frigo anni '50: sportello smaltato, interno illuminato, ripiani di vetro con i cartellini.
-   Vietati grid, gap nei flex, sticky e filter: le WebView dei tablet vecchi non li hanno. */
+   Vietati grid, gap nei flex, sticky e filter: le WebView dei tablet vecchi non li hanno (sticky solo dentro @supports). */
 :root {
-  --smalto: #8CCBC6; --smalto-scuro: #5FA8A6; --inchiostro: #12323F; --tenue: #3F5D68;
+  --smalto: #8CCBC6; --smalto-scuro: #5FA8A6; --inchiostro: #12323F; --tenue: #2F4B56;
   --pomodoro: #C92F1C; --senape: #F7C325; --basilico: #23783F; --blu: #14526B; --carta: #FFFEF9;
   --riga: 264px;
 }
@@ -24,7 +24,8 @@ button { border: 0; background: none; cursor: pointer; touch-action: manipulatio
 #porta span { position: absolute; left: 0; right: 0; top: 38%; text-align: center; font: bold 84px/1.2 "Segoe Script", cursive; color: #fff; text-shadow: 0 2px 0 #7C8B92, 0 5px 10px rgba(0,40,50,.4); }
 @keyframes apri { to { transform: rotateY(-112deg); } }
 
-nav { flex: none; width: 124px; display: flex; flex-direction: column; padding: 14px 10px; background: linear-gradient(90deg, #A9DDD9, var(--smalto) 45%, var(--smalto-scuro)); border-right: 5px solid #DCE6EA; box-shadow: 4px 0 16px rgba(0,50,60,.35); position: relative; z-index: 2; }
+main:focus, .foglio:focus { outline: 0; }
+nav { flex: none; overflow-y: auto; width: 124px; display: flex; flex-direction: column; padding: 14px 10px; background: linear-gradient(90deg, #A9DDD9, var(--smalto) 45%, var(--smalto-scuro)); border-right: 5px solid #DCE6EA; box-shadow: 4px 0 16px rgba(0,50,60,.35); position: relative; z-index: 2; }
 nav button { display: block; width: 100%; padding: 13px 4px; margin-bottom: 8px; border-radius: 14px; font-size: 19px; font-weight: bold; }
 nav svg { width: 38px; height: 38px; display: block; margin: 0 auto 4px; }
 nav button[aria-current] { background: var(--carta); color: var(--blu); box-shadow: 0 3px 8px rgba(0,50,60,.3); }
@@ -171,11 +172,37 @@ input[type=date] { -webkit-appearance: none; min-width: 0; text-align: left; }
 #layer { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
 body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 
+/* Foto: nel modulo, tra le scelte e tra gli ingredienti già in casa */
+.foto-riga { display: flex; align-items: center; margin-top: 16px; }
+.cornice { flex: none; width: 104px; height: 104px; margin-right: 16px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px rgba(18,50,63,.14); }
+.cornice .fig { width: 88px; height: 88px; }
+.cornice .foto img, .righe .foto img, .hai .foto img { padding: 0; box-shadow: none; }
+.foto-riga .nota { min-height: 24px; margin-top: 6px; }
+.foto-scelte { display: flex; flex-wrap: wrap; margin: 12px -10px 0 0; }
+.foto-scelte:empty { display: none; }
+.foto-scelte button { width: 96px; height: 96px; margin: 0 10px 10px 0; padding: 6px; border-radius: 12px; background: #fff; border: 2px solid #6F9FAD; font-size: 14px; line-height: 1.2; overflow: hidden; }
+.foto-scelte button:active { border-color: var(--blu); background: #DCEAF0; }
+.foto-scelte .attesa { background: #D3E3EA; }
+.foto-scelte img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.foto-scelte .fig { width: 48px; height: 48px; margin: 0 auto 4px; }
+.hai { display: flex; flex-wrap: wrap; margin: 10px -10px 0 0; }
+.hai > div { display: flex; align-items: center; margin: 0 10px 10px 0; padding: 8px 12px 8px 8px; max-width: 100%; border-radius: 12px; background: #fff; box-shadow: 0 2px 6px rgba(18,50,63,.14); }
+.hai .fig { width: 48px; height: 48px; margin-right: 10px; }
+.hai .nome { min-width: 0; margin-right: 10px; }
+.hai .data { flex: none; font-size: 16px; }
+.crediti { margin-top: 8px; }
+.crediti a { color: var(--blu); }
+.righe .t, .scheda h2, .foglio h1, .hai .nome { word-wrap: break-word; overflow-wrap: anywhere; }
+
 #toast { position: fixed; z-index: 9; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--inchiostro); color: #fff; border-radius: 14px; padding: 8px 10px 8px 22px; display: none; align-items: center; max-width: 92%; box-shadow: 0 8px 20px rgba(0,20,30,.45); }
 #toast.su { display: flex; }
 #toast button { color: var(--senape); font-weight: bold; min-height: 48px; padding: 0 14px; }
 
-@media (max-width: 1050px) { .ricetta { width: 50%; width: calc(50% - 18px); } }
+@media (max-width: 1050px) {
+  .ricetta { width: 50%; width: calc(50% - 18px); }
+  main .testa { flex-wrap: wrap; }
+  main .testa > div:first-child { flex: 1 1 330px; margin-bottom: 10px; }
+}
 @media (max-width: 700px) {
   body { flex-direction: column-reverse; }
   nav { width: 100%; flex-direction: row; align-items: stretch; padding: 7px; border-right: 0; border-top: 4px solid #DCE6EA; }
@@ -187,7 +214,11 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .testa { flex-wrap: wrap; }
   .testa .btn { margin-top: 10px; }
   nav { padding-bottom: calc(7px + env(safe-area-inset-bottom)); }
-  .testa > .fila { flex: 0 1 auto; }
+  .testa > .fila { flex: 1 1 100%; margin-top: 2px; }
+  main .testa > .fila .btn { flex: 1 1 auto; margin-top: 8px; padding: 8px 10px; min-height: 48px; font-size: 16px; }
+  main .testa { margin-bottom: 12px; }
+  main .scelta { flex-wrap: nowrap; margin-right: -6px; }
+  main .scelta button { flex: 1 1 auto; margin-right: 6px; padding: 8px 4px; min-height: 48px; font-size: 16px; }
   .collega { display: block; }
   .qr { margin: 0 auto 14px; max-width: 100%; }
   .scelta button { padding: 8px 15px; }
@@ -195,6 +226,9 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .cosa { width: 33.33%; padding: 0 5px; }
   .palco .fig { width: 96px; height: 104px; }
   .idea strong { display: none; }
+  .idea .fig { width: 52px; height: 52px; }
+  .ricette { margin-right: -16px; }
+  .ricetta { width: calc(50% - 16px); margin-right: 16px; }
   #layer { padding: 8px; }
   .foglio { padding: 20px 18px; border-radius: 16px; }
   .avviso .striscia { padding: 14px 18px; }
@@ -207,5 +241,53 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .foglietto { padding: 30px 18px 20px; }
   #porta span { font-size: 56px; }
 }
-@media (max-width: 480px) { .ricetta { width: 100%; width: calc(100% - 18px); } .cosa { width: 50%; } }
+@media (max-width: 480px) {
+  .ricetta { width: 100%; width: calc(100% - 16px); }
+  .cosa { width: 50%; }
+  .due { display: block; margin-right: 0; }
+  .due .campo { margin-right: 0; }
+  .idea .fig + .fig { display: none; }
+  .righe .btn { padding: 8px 12px; min-height: 48px; font-size: 16px; }
+  .righe .fig { width: 42px; height: 42px; margin-right: 10px; }
+  .foglietto { padding: 28px 14px 18px; }
+  .foto-scelte button { width: calc(33.33% - 10px); }
+  .avviso .striscia h1 { font-size: 26px; }
+}
+@media (max-width: 360px) {
+  nav button { font-size: 14px; margin: 0 1px; }
+  main .testa > .fila { flex-wrap: nowrap; }
+  main .testa > .fila .btn { flex: 1 1 0; padding: 6px; line-height: 1.2; }
+  .aggiungi .btn { padding: 8px 12px; }
+  .scheda > .vetrina { width: 92px; }
+  .vetrina .fig { width: 76px; height: 82px; }
+  .scheda > div { padding: 12px; }
+  .scheda h2 { font-size: 24px; }
+  .scheda .btn { padding: 8px 12px; }
+}
+/* Telefono in orizzontale: la barra laterale si stringe perché Scansiona resti sullo schermo */
+@media (max-height: 560px) and (min-width: 701px) {
+  nav { width: 92px; padding: 6px; }
+  nav button { flex: 1 1 0; min-height: 48px; padding: 4px 2px; margin-bottom: 4px; font-size: 15px; line-height: 1.15; }
+  nav svg, nav .scan svg { width: 26px; height: 26px; margin-bottom: 2px; }
+  nav .scan { flex: 1 1 0; margin-top: 0; margin-bottom: 3px; padding: 4px 2px; box-shadow: 0 3px 0 #B98600; }
+  main { padding: 14px 24px 24px; }
+  h1 { font-size: 30px; }
+  .testa { margin-bottom: 12px; }
+  .testa .btn, .scelta button { min-height: 48px; padding: 8px 14px; font-size: 16px; }
+  .merce { margin: 0 -24px; padding: 0 16px; }
+  .ripiano { margin-top: 14px; }
+  #layer { padding: 10px; }
+  .foglio h1 { font-size: 28px; }
+}
+/* Nei moduli lunghi i pulsanti per salvare restano in vista */
+@supports (position: sticky) or (position: -webkit-sticky) {
+  @media (max-width: 700px), (max-height: 560px) {
+    .foglio.modulo { overflow: visible; }
+    .modulo .testa { position: -webkit-sticky; position: sticky; top: -1px; z-index: 3; margin: 0 -18px; padding: 10px 18px; background: #EEF6F9; box-shadow: 0 6px 8px -6px rgba(18,50,63,.35); }
+    .modulo { padding-top: 6px; }
+    .modulo .testa .btn { margin-top: 4px; }
+    .modulo .testa h1 { font-size: 26px; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) { #porta { display: none; } .foglio { animation: none; } .palco .fig { transition: none; } }

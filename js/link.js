@@ -56,6 +56,7 @@ window.Link = function (x) {
     b.disabled = true; e.textContent = '';
     job().catch(() => { e.textContent = OFF; }).then(() => { b.disabled = false; });
   }
+  const version = () => h('p', { cls: 'nota', style: 'margin-top:14px' }, 'Versione ' + cfg.version);
   function open() { x.db().sync ? devices() : start(); }
   function start() {
     const e = err(), name = h('input', { type: 'text', maxlength: 40, value: myName() });
@@ -65,12 +66,12 @@ window.Link = function (x) {
       h('label', { cls: 'campo' }, h('span', {}, 'Nome di questo dispositivo'), name), e,
       h('h2', { style: 'margin-top:20px' }, 'Sul primo dispositivo'), h('p', { style: 'margin:4px 0 12px' }, 'Di solito il tablet. Compare un codice QR da inquadrare con i telefoni.'), h('div', { cls: 'fila' }, share),
       h('h2', { style: 'margin-top:20px' }, 'Sugli altri'), h('p', { style: 'margin:4px 0 12px' }, 'Se il QR è già sullo schermo di un altro dispositivo.'), h('div', { cls: 'fila' }, btn('Inquadra il QR', () => scan(name.value)), btn('Incolla il link', () => paste(name.value))),
-      h('p', { cls: 'nota', style: 'margin-top:18px' }, 'Prodotti, ricette usate e lista della spesa passano da internet cifrati: li leggono solo i dispositivi collegati.'),
+      h('p', { cls: 'nota', style: 'margin-top:18px' }, 'Prodotti, ricette usate e lista della spesa passano da internet cifrati: li leggono solo i dispositivi collegati. Per trovare le foto, nome e marca dei prodotti vengono cercati su Open Food Facts.'), version(),
       h('div', { cls: 'fila azioni' }, btn('Chiudi', x.close)));
   }
   function devices() {
     const list = h('ul', { cls: 'righe' }, h('li', {}, 'Carico l\'elenco…')), e = err();
-    x.sheet('link', '', h('h1', {}, 'Dispositivi collegati'), h('p', { id: 'stato-link', cls: 'nota', role: 'status' }, stateText()), list, e,
+    x.sheet('link', '', h('h1', {}, 'Dispositivi collegati'), h('p', { id: 'stato-link', cls: 'nota', role: 'status' }, stateText()), list, e, version(),
       h('div', { cls: 'fila azioni' }, btn('Aggiungi un telefono', ev => { const b = ev.currentTarget; net(b, e, qr); }, 'pieno'), btn('Chiudi', x.close)));
     const link = x.db().sync;
     call('frigo_dispositivi', { p_token: link.token }).then(r => {
