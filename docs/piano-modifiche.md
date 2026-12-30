@@ -12,6 +12,24 @@ Stati: ⬜ da fare · 🔄 in corso · ✅ fatto e verificato · ⏸ rimandato (
 
 ---
 
+## Versione 4.0 — account, database, nuova interfaccia
+Progetto: [progetto-4.0.md](progetto-4.0.md). Il vecchio tablet resta sulla 3.1.
+
+| Passo | Stato |
+|---|---|
+| Progetto scritto | ✅ |
+| Progetto approvato | ✅ |
+| Piano dettagliato dei lavori: [piano-4.0.md](piano-4.0.md) | ✅ |
+| 4.0: [bozzetti](bozzetti/index.html), scelto lo stile A con i ripiani di B | ✅ |
+| 4.0, parte A: progetto React, regole pure, tabelle, permessi e funzioni, provati solo in locale | ✅ |
+| 4.0, parte B: stile e struttura con pulsanti unici ✅, account ✅, elenco del frigo ✅ | ✅ |
+| 4.0, parte C: ricerca per codice ✅, scheda del prodotto, fotocamera | 🔄 |
+| 4.0, parti D–E: uso quotidiano, condivisione, passaggio dalla 3.1 | ⬜ |
+| 4.1: ricetta su richiesta e correzione con l'AI | ⬜ |
+| 4.2: nuova app Android | ⬜ |
+
+---
+
 ## Versione 3.1.0 — foto dei prodotti, tutti i telefoni, ogni tipo di prodotto
 
 ### A. Esito della review iniziale

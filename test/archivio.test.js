@@ -1,40 +1,22 @@
 // Prova lo schema e la migrazione su un PostgreSQL locale e temporaneo: non tocca mai l'archivio vero.
 // Le chiamate passano da sync.js, lo stesso codice delle app 3.0 e 3.1.
-const test = require('node:test'), a = require('node:assert'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), net = require('node:net'), run = require('node:child_process').execFileSync;
-const S = require('../app/js/sync.js');
-const sql = f => fs.readFileSync(path.join(__dirname, '../supabase', f), 'utf8').replace(/\r\n/g, '\n'); // su Windows Git può cambiare gli a capo
+const test = require('node:test'), a = require('node:assert');
+const S = require('../app/js/sync.js'), { avvia, sql } = require('./pg-locale.js');
 const SCHEMA = sql('schema.sql'), MIGRA = sql('migrazioni/r15-limite-creazione.sql'), INDIETRO = sql('migrazioni/r15-torna-indietro.sql');
 const PER_RETE = 20, IGNOTI = 100, TETTO = 2000;
 
-let port, count = 0;
-const dir = path.join(os.tmpdir(), 'frigo-pg-' + process.pid), dati = path.join(dir, 'dati'), pools = [];
-// I programmi si avviano da un collegamento corto: su Windows un percorso oltre 260 caratteri non parte.
-const programmi = path.join(dir, 'pg'), prog = (nome, args) => run(path.join(programmi, 'bin', nome), args, { stdio: 'ignore' });
-const freePort = () => new Promise(ok => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
-const pg = require('pg');
-const pool = db => { const p = new pg.Pool({ host: '127.0.0.1', port, user: 'postgres', database: db, max: 20 }); pools.push(p); return p; };
-
+let db, radice, count = 0;
+const pool = nome => db.pool(nome);
 test.before(async () => {
-  const pacchetti = path.join(__dirname, '../node_modules/@embedded-postgres');
-  if (!fs.existsSync(pacchetti)) throw new Error('Manca il PostgreSQL di prova: esegui prima npm install');
-  fs.mkdirSync(dir); fs.symlinkSync(path.join(pacchetti, fs.readdirSync(pacchetti)[0], 'native'), programmi, 'junction');
-  port = await freePort();
-  prog('initdb', ['-D', dati, '-U', 'postgres', '-A', 'trust', '-E', 'UTF8', '--locale=C', '--no-sync']);
-  prog('pg_ctl', ['-D', dati, '-w', '-l', path.join(dir, 'log.txt'), '-o', '-p ' + port + ' -c listen_addresses=127.0.0.1 -c fsync=off', 'start']);
-  const p = pool('postgres');
-  await p.query('create role anon nologin; create role authenticated nologin;');
-  await p.query('create database vecchio'); await pool('vecchio').query(SCHEMA); await pools.pop().end();
+  db = await avvia(); radice = pool('postgres');
+  await radice.query('create role anon nologin; create role authenticated nologin;');
+  await radice.query('create database vecchio'); const v = pool('vecchio'); await v.query(SCHEMA); await db.chiudi(v);
 });
-test.after(async () => {
-  await Promise.all(pools.map(p => p.end()));
-  if (fs.existsSync(dati)) prog('pg_ctl', ['-D', dati, '-w', '-m', 'fast', 'stop']);
-  if (fs.existsSync(programmi)) fs.unlinkSync(programmi); // prima il collegamento, poi la cartella
-  fs.rmSync(dir, { recursive: true, force: true });
-});
+test.after(() => db?.ferma());
 
 // Un archivio nuovo per ogni prova, com'è oggi in produzione, più la migrazione. Con { migra: false } solo lo schema di oggi.
 async function archivio(o) {
-  const name = 'prova' + (++count); await pools[0].query('create database ' + name + ' template vecchio');
+  const name = 'prova' + (++count); await radice.query('create database ' + name + ' template vecchio');
   const p = pool(name); if (!o || o.migra !== false) await p.query(MIGRA);
   // Come PostgREST: ruolo anon, intestazioni in request.headers, un errore SQL diventa uno stato HTTP.
   const da = (ip, altre) => async (fn, body) => {

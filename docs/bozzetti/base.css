@@ -1,0 +1,129 @@
+/* Struttura: posizioni, ordine e pulsanti. Colori e caratteri in c.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--testo); font: 400 1rem/1.5 var(--corpo); accent-color: var(--azione); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--titoli); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.25rem); }
+h2 { font-size: 1.25rem; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+svg { display: block; }
+.solo-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Guscio */
+.guscio { min-height: 100dvh; }
+.nav { position: fixed; inset: auto 0 0; z-index: 5; background: var(--barra); color: var(--barra-testo); padding: 6px max(8px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)); }
+.nav ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; max-width: 560px; margin: 0 auto; }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: var(--raggio-piccolo); color: inherit; text-decoration: none; font-size: .8125rem; font-weight: 600; }
+.nav svg { width: 24px; height: 24px; }
+.nav a[aria-current] { background: var(--barra-attiva); color: var(--barra-attiva-testo); }
+main { padding: 20px 16px 104px; display: flex; flex-direction: column; max-width: 1240px; margin: 0 auto; outline: 0; }
+.testa { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px; }
+.testa p { color: var(--tenue); }
+.indietro { display: inline-flex; align-items: center; min-height: 44px; color: var(--azione); font-weight: 600; text-underline-offset: 3px; }
+
+/* Controlli */
+/* Senza tipo: neutro (Chiudi). Pieno = fa qualcosa; solo contorno = lascia tutto com'è. */
+.bottone { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border: 2px solid var(--bordo); border-radius: var(--raggio-piccolo); background: var(--foglio); color: var(--testo); font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; }
+.bottone.conferma { background: var(--conferma); border-color: var(--conferma); color: #fff; }
+.bottone.modifica { background: var(--modifica); border-color: var(--modifica); color: #fff; }
+.bottone.elimina { background: var(--elimina); border-color: var(--elimina); color: #fff; }
+.bottone.annulla { border-color: var(--annulla); color: var(--annulla); }
+@media (hover: hover) { .bottone:hover:not([disabled]) { filter: brightness(.9); } }
+.bottone:active { transform: translateY(1px); }
+.bottone[disabled] { border-color: var(--linea); background: var(--linea); color: var(--testo); cursor: not-allowed; }
+.campo { display: grid; gap: 4px; align-content: start; }
+.campo > span, legend { font-weight: 600; padding: 0; }
+.campo small, .nota { color: var(--tenue); font-size: .9375rem; }
+input[type=text], input[type=search], input[type=date], input[type=number], select { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 2px solid var(--bordo); border-radius: var(--raggio-piccolo); background: var(--foglio); }
+.cerca { width: 100%; }
+.filtri { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+.filtri label { position: relative; display: inline-flex; }
+.filtri input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.filtri span { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 2px solid var(--bordo); border-radius: var(--raggio-piccolo); background: var(--foglio); font-weight: 600; }
+.filtri input:checked + span { background: var(--azione); border-color: var(--azione); color: var(--azione-testo); }
+.filtri input:focus-visible + span { outline: 3px solid var(--fuoco); outline-offset: 2px; }
+.strumenti { display: grid; gap: 12px; margin-bottom: 24px; }
+.icona { display: block; flex: none; width: 40px; height: 40px; }
+.icona svg { width: 100%; height: 100%; }
+
+/* Fotocamera e scheda */
+.tutti { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding-right: 12px; font-weight: 600; cursor: pointer; }
+.tutti input { width: 24px; height: 24px; margin: 0; }
+.mirino { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; max-height: 58dvh; padding: 0; border: 0; border-radius: var(--raggio); background: #24302C; cursor: pointer; overflow: hidden; }
+.mirino .codice { width: min(62%, 300px); background: #fff; padding: 14px 14px 6px; color: #000; font-size: .9375rem; }
+.mirino .codice svg { width: 100%; height: auto; }
+.mirino::after { content: ""; position: absolute; inset: 22% 12%; border: 3px solid #fff; border-radius: 12px; }
+.lettura { display: grid; gap: 16px; max-width: var(--colonna); }
+.scheda { flex: 1; width: 100%; display: flex; flex-direction: column; gap: 18px; max-width: var(--colonna); }
+.scheda .capo { display: flex; align-items: center; gap: 16px; }
+.scheda .capo .icona { width: 72px; height: 72px; }
+.coppia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 18px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 6px; }
+/* Barra delle azioni, uguale in ogni schermata: in basso, a sinistra ciò che esce, a destra ciò che conferma o cambia. */
+.azioni { max-width: calc(var(--colonna) + 32px); position: sticky; bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 4; display: flex; justify-content: flex-end; gap: 12px; margin: auto -16px 0; padding: 12px 16px; background: var(--fondo); border-top: 2px solid var(--linea); }
+.azioni .annulla { margin-right: auto; }
+main:has(.azioni) { min-height: 100dvh; padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+main > :nth-last-child(2):not(header) { margin-bottom: 20px; }
+.modulo .azioni { bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.modulo .nav { display: none; }
+.modulo main:has(.azioni) { padding-bottom: 0; }
+
+/* Ricette */
+.scelta { display: grid; gap: 0; }
+.scelta label { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; cursor: pointer; }
+.scelta input { flex: none; width: 24px; height: 24px; margin: 0; }
+.scelta .chi { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scelta .chi strong { display: block; font-weight: 600; }
+.scelta .chi span { color: var(--tenue); }
+.scelta .spento { cursor: not-allowed; }
+.quando { flex: none; font-weight: 600; text-align: right; }
+.quando.scaduto { color: var(--scaduto); }
+.riga-comandi { display: grid; gap: 16px; margin-top: 20px; max-width: var(--colonna); }
+.ricetta { display: grid; gap: 28px; max-width: var(--colonna); }
+.tempi { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, max-content)); gap: 12px 24px; }
+.tempi div { display: flex; flex-direction: column-reverse; }
+.tempi dd { font: 700 1.5rem/1.2 var(--titoli); }
+.tempi dt { color: var(--tenue); }
+.ingredienti li, .utensili li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.ingredienti b { margin-left: auto; font-weight: 600; text-align: right; }
+.passaggi { counter-reset: p; display: grid; gap: 20px; }
+.passaggi li { counter-increment: p; display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; }
+.passaggi li::before { content: counter(p); font: 700 1.75rem/1 var(--titoli); color: var(--azione); }
+.passaggi small { grid-column: 2; color: var(--tenue); font-size: .9375rem; }
+.blocco h2 { margin-bottom: 10px; }
+
+/* Finestra e messaggio */
+dialog { width: min(100% - 24px, 480px); border: 0; border-radius: var(--raggio); background: var(--foglio); color: var(--testo); padding: 20px; box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
+dialog::backdrop { background: rgb(10 25 20 / .55); }
+dialog .capo { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+dialog .capo .icona { width: 64px; height: 64px; }
+dialog .due { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; }
+dialog dt { color: var(--tenue); }
+.messaggio { position: fixed; z-index: 9; inset: auto 16px 96px; margin: 0 auto; max-width: 460px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 16px; border-radius: var(--raggio-piccolo); background: var(--testo); color: var(--fondo); }
+.messaggio button { min-height: 44px; padding: 8px 14px; border: 2px solid currentColor; border-radius: var(--raggio-piccolo); background: none; color: inherit; font-weight: 600; cursor: pointer; }
+[hidden] { display: none !important; }
+
+@media (max-width: 359px) { .filtri { gap: 6px; } .filtri span { padding: 8px; } }
+@media (min-width: 800px) { .strumenti { grid-template-columns: minmax(200px, 1fr) auto; align-items: center; } }
+@media (min-width: 768px) {
+  .guscio { display: grid; grid-template-columns: 168px minmax(0, 1fr); }
+  .nav { position: sticky; top: 0; inset-block-end: auto; height: 100dvh; padding: 20px 12px; overflow-y: auto; }
+  .nav ul { grid-template-columns: 1fr; gap: 8px; }
+  .nav a { flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 52px; padding: 0 14px; font-size: 1rem; }
+  .modulo .nav { display: block; }
+  main { width: 100%; padding: 32px 32px 48px; }
+  main:has(.azioni) { padding-bottom: 0; }
+  .azioni, .modulo .azioni { width: 100%; max-width: var(--colonna); bottom: 0; margin-inline: 0; padding: 16px 0; }
+  .messaggio { bottom: 24px; }
+}
+@media (min-width: 960px) {
+  .ricetta { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  .ricetta .capo-ricetta { grid-column: 1 / -1; }
+}
+@media (max-height: 480px) and (min-width: 640px) { .nav { padding-block: 8px; } .nav a { min-height: 44px; } .nav ul { gap: 4px; } }
+@media (prefers-reduced-motion: no-preference) { dialog[open] { animation: apri .16s ease-out; } @keyframes apri { from { transform: translateY(12px); } } }

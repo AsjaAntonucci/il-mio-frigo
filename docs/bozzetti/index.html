@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mio frigo 4.0: stile scelto</title>
+<style>
+@font-face { font-family: Atkinson; src: url(font/atkinson.woff2) format("woff2"); font-weight: 200 800; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 16px 40px; background: #fff; color: #15301f; font: 1rem/1.5 Atkinson, sans-serif; }
+h1, p { margin: 0 0 8px; max-width: 70ch; } h1 { font-size: 1.5rem; }
+iframe { display: block; width: 100%; max-width: 390px; height: 844px; margin: 16px 0; border: 1px solid #6f8a72; border-radius: 12px; }
+h2 { font-size: 1.25rem; margin: 24px 0 8px; }
+table { border-collapse: collapse; max-width: 800px; } th, td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid #c5d4b3; }
+.p { display: inline-block; padding: 9px 16px; border: 2px solid transparent; border-radius: 10px; font-weight: 600; white-space: nowrap; }
+a { color: #1c5a37; font-weight: 600; display: inline-block; padding: 10px 16px 10px 0; }
+</style>
+</head>
+<body>
+<h1>Lo stile della 4.0: Agenda sui ripiani</h1>
+<p>Il cartellino sul bordo dice quando scade. I dati sono di esempio e non si salva nulla.</p>
+<a href="c-scelto.html" target="_blank" rel="noopener">Apri a schermo intero</a>
+<iframe src="c-scelto.html" title="Bozzetto scelto"></iframe>
+<h2>I pulsanti</h2>
+<p>Un colore per ogni tipo di azione, sempre lo stesso. In basso: a sinistra ciò che esce o toglie, a destra ciò che cambia o conferma.</p>
+<table>
+<tr><th scope="col">Pulsante</th><th scope="col">Quando</th><th scope="col">Dove</th></tr>
+<tr><td><span class="p" style="background:#1F7A45;color:#fff">Salva prodotto</span></td><td>Aggiunge, crea, salva, conferma</td><td>In basso a destra, sempre l'ultimo</td></tr>
+<tr><td><span class="p" style="background:#1D5F8C;color:#fff">Modifica</span></td><td>Cambia o ripristina qualcosa che c'è già</td><td>A destra</td></tr>
+<tr><td><span class="p" style="background:#fff;color:#A3211A;border-color:#A3211A">Annulla</span></td><td>Esce senza salvare: solo contorno, perché non cancella nulla</td><td>In basso a sinistra</td></tr>
+<tr><td><span class="p" style="background:#A3211A;color:#fff">Buttato</span></td><td>Butta o elimina: rosso pieno</td><td>A sinistra, lontano dalla conferma</td></tr>
+<tr><td><span class="p" style="background:#fff;border-color:#6F8A72">Chiudi</span></td><td>Chiude una finestra di sola lettura</td><td>In basso a sinistra</td></tr>
+</table>
+</body>
+</html>

@@ -8,9 +8,11 @@
     "test": "node --test test/core.test.js test/foto.test.js test/progetto.test.js",
     "test:ui": "node test/ui.mjs",
     "test:sync": "node --test test/sync.test.js",
-    "test:archivio": "node --test test/archivio.test.js"
+    "test:archivio": "node --test test/archivio.test.js",
+    "test:permessi": "node --test test/permessi.test.js"
   },
   "devDependencies": {
-    "embedded-postgres": "17.12.0-beta.19"
+    "embedded-postgres": "17.12.0-beta.19",
+    "supabase": "^3.8.0"
   }
 }

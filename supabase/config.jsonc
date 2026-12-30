@@ -1,0 +1,59 @@
+{
+  // Ambiente di prova su questo computer. Non configura il progetto vero e non va mai inviato con "supabase config push":
+  // qui i limiti sono larghi e l'anti-bot usa le chiavi di prova. Le impostazioni vere sono elencate in docs/piano-4.0.md.
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "il-mio-frigo",
+  "api": { "enabled": true, "port": 54321, "schemas": ["public"], "extra_search_path": ["public"], "max_rows": 1000 },
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "seed": { "enabled": false }
+  },
+  // Email di prova: non partono, si leggono su http://127.0.0.1:54324
+  "local_smtp": { "enabled": true, "port": 54324 },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:4181/il-mio-frigo/",
+    "additional_redirect_urls": [],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 10,
+    "rate_limit": { "email_sent": 1000, "sign_in_sign_ups": 1000, "token_verifications": 1000, "token_refresh": 1000 },
+    // Chiave pubblica di prova di Cloudflare: accetta sempre.
+    "captcha": { "enabled": true, "provider": "turnstile", "secret": "1x0000000000000000000000000000000AA" },
+    // Non si usano SMS, ma se qui la conferma è spenta il server svela quali email sono già iscritte.
+    "sms": { "enabled": false, "enable_confirmations": true },
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "double_confirm_changes": true,
+      "secure_password_change": true,
+      "max_frequency": "1s",
+      "otp_length": 6,
+      "otp_expiry": 3600,
+      "template": {
+        "confirmation": { "subject": "Conferma la tua email", "content_path": "./supabase/templates/conferma.html" },
+        "recovery": { "subject": "Scegli una nuova password", "content_path": "./supabase/templates/recupero.html" }
+      },
+      "notification": {
+        "password_changed": { "enabled": true, "subject": "La tua password è cambiata", "content_path": "./supabase/templates/password-cambiata.html" }
+      }
+    }
+  },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": {
+    "enabled": true,
+    "policy": "per_worker",
+    // Da dove si può chiamare una funzione in locale. Nel progetto vero vale solo il sito pubblicato.
+    "secrets": { "ORIGINI": "http://127.0.0.1:4181,http://localhost:4181,http://localhost:5173" }
+  },
+  // Chi chiama lo controlla la funzione stessa (_shared/utente.ts), con le chiavi nuove.
+  "functions": { "cerca-prodotto": { "verify_jwt": false } },
+  "analytics": { "enabled": false }
+}

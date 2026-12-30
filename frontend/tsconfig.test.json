@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": { "tsBuildInfoFile": "./node_modules/.tmp/test.tsbuildinfo", "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./src/*"], "@supabase/supabase-js": ["./node_modules/@supabase/supabase-js"] } },
+  "include": ["src", "campionario", "e2e", "prove", "playwright.config.ts", "vitest.dati.config.ts"],
+  "exclude": []
+}

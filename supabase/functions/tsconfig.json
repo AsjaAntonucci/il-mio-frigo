@@ -1,0 +1,10 @@
+{
+  "extends": "../../frontend/tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "../../frontend/node_modules/.tmp/funzioni.tsbuildinfo",
+    "types": [],
+    "paths": { "@supabase/supabase-js": ["../../frontend/node_modules/@supabase/supabase-js"] }
+  },
+  "include": ["**/*.ts"],
+  "exclude": []
+}

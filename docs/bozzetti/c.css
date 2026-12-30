@@ -1,0 +1,41 @@
+/* Stile scelto: colori e caratteri dell'Agenda, prodotti sui tre ripiani.
+   Il bordo del ripiano porta il cartellino con la scadenza, come al supermercato. */
+@font-face { font-family: Bricolage; src: url(font/bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(font/atkinson.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { --titoli: Bricolage, sans-serif; --corpo: Atkinson, sans-serif;
+  --fondo: #E4EDD6; --foglio: #FFFFFF; --testo: #15301F; --tenue: #47604F; --linea: #C5D4B3; --bordo: #6F8A72;
+  /* Pulsanti: un colore per tipo di azione, usato solo per quello. */
+  --conferma: #1F7A45; --modifica: #1D5F8C; --annulla: #A3211A; --elimina: #A3211A;
+  /* Ciò che è selezionato non è un'azione: usa il verde scurissimo della barra. */
+  --azione: #15301F; --azione-testo: #FFFFFF; --fuoco: #A03A8C;
+  --barra: #15301F; --barra-testo: #E4EDD6; --barra-attiva: #E4EDD6; --barra-attiva-testo: #15301F;
+  --scaduto: #A3211A; --raggio: 16px; --raggio-piccolo: 10px; --colonna: 860px; }
+h1, h2 { font-weight: 700; }
+.nav a.aggiungi { background: var(--conferma); color: #fff; }
+.nav a.aggiungi[aria-current] { background: var(--barra-attiva); color: var(--barra-attiva-testo); }
+
+.ripiano { --tono: #FFFFFF; --bordo-ripiano: #8FAE86; margin: 0 -16px; padding: 16px 16px 20px; background: var(--tono); }
+.ripiano.scaduti { --tono: #F9D5CB; --bordo-ripiano: #D0705F; }
+.ripiano.presto { --tono: #FBE78F; --bordo-ripiano: #DDB32B; }
+.ripiano header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-bottom: 14px; }
+.ripiano h2 { font-size: 1.375rem; }
+.merce { --icona: 64px; --costa: 34px; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 20px 0; overflow-x: clip; }
+.merce li { position: relative; }
+.merce li:last-child::after { content: ""; position: absolute; top: var(--icona); left: 100%; width: 100vw; height: var(--costa); background: var(--bordo-ripiano); }
+.prodotto { display: flex; flex-direction: column; align-items: stretch; width: 100%; height: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.prodotto .icona { width: var(--icona); height: var(--icona); margin-left: 6px; }
+.prodotto .costa { display: flex; align-items: center; height: var(--costa); padding: 0 4px 0 6px; background: var(--bordo-ripiano); }
+.cartellino { padding: 2px 7px; border-radius: 3px; background: #fff; font-weight: 600; font-size: .9375rem; line-height: 1.4; white-space: nowrap; }
+.cartellino.oggi { background: var(--testo); color: #fff; }
+.scaduti .cartellino { color: var(--scaduto); }
+.prodotto .chi { padding: 8px 8px 0 6px; overflow-wrap: anywhere; }
+.prodotto strong { display: block; font-weight: 600; line-height: 1.25; }
+.prodotto .chi span { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.35; }
+@media (hover: hover) { .prodotto:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+
+.scelta, .elenco-ricette { background: var(--foglio); border-radius: var(--raggio); max-width: var(--colonna); }
+.scelta li + li, .elenco-ricette li + li { border-top: 1px solid var(--linea); }
+.gruppo { max-width: var(--colonna); }
+.gruppo + .gruppo { margin-top: 24px; }
+.gruppo header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; margin-bottom: 4px; }
+@media (min-width: 768px) { .ripiano { margin-inline: -32px; padding: 20px 32px 28px; } .merce { --icona: 84px; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 28px 0; } }

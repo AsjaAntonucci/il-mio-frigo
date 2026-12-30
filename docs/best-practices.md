@@ -59,6 +59,7 @@ Versioni [SemVer](https://semver.org/lang/it/): correzione `x.y.Z`, funzione `x.
 - [ ] Schermate guardate una per una, non solo misurate
 - [ ] Diff riletto per intero (punto 7)
 - [ ] Versione aggiornata in `package.json`, `config.js`, `build.gradle`; voce in `CHANGELOG.md`
+- [ ] Versione aggiornata mostrata e approvata, prima di ogni commit e push
 - [ ] Commit, push, etichetta `vX.Y.Z`
 - [ ] Pubblicazione su `gh-pages`, poi prova sul sito vero
 
