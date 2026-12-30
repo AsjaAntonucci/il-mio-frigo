@@ -1,3 +1,24 @@
 # Il mio frigo
-App per tenere d'occhio le scadenze, con ricette e lista della spesa, condivisa tra tablet Android, telefoni Android e iPhone.
+Un vecchio tablet Android diventa il pannello del frigo: scansione dei prodotti, scadenze, avvisi, ricette, lista della spesa e sprechi. Lo stesso frigo si condivide con telefoni Android e iPhone.
+
+- **Pagina web (iPhone e altri):** https://asjaantonucci.github.io/il-mio-frigo/
+- **App Android:** https://asjaantonucci.github.io/il-mio-frigo/frigo.apk
+
+![Il frigo](anteprima/frigo.png)
+
+## Cartelle
+- `app/`: schermate, ricette e sincronizzazione (HTML, CSS e JavaScript, senza compilazione).
+- `android/`: guscio Android con fotocamera, lettura della data e notifiche.
+- `supabase/schema.sql`: archivio condiviso. Riceve i contenuti già cifrati dai dispositivi.
+- `test/`: prove automatiche. `test/sync.test.js` usa l'archivio vero, dove crea e poi cancella un frigo di prova.
+- `tools/`: strumenti per Windows con Git Bash. Si aspettano JDK, Gradle e SDK Android in `~/android-tools` o in `ANDROID_TOOLS`.
+- `docs/`: progetto iniziale e piano.
+
+## Comandi
+- `node tools/serve.js`: apre l'app su http://localhost:8123 (`/demo.html` per i dati di esempio).
+- `node --test`: prove automatiche.
+- `bash tools/build.sh`: crea `frigo.apk`.
+- `bash tools/pubblica.sh sito`: prepara i file della pagina web, che sta nel ramo `gh-pages`.
+
+## Crediti
 Librerie incluse: [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) e [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (licenza MIT). Dati dei prodotti: [Open Food Facts](https://it.openfoodfacts.org).

@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Dimostrazione</title><script src="js/core.js"></script><script>
+// Riempie il frigo di prodotti di esempio e apre l'app. ?v=1 simula "avvisi già visti", ?t=testo tocca quei pulsanti in ordine.
+const q = new URLSearchParams(location.search), T = Core.todayStr();
+const d = { items: [], seen: {}, catalog: {}, snooze: 0,
+  shop: [{ id: 's1', name: 'Latte intero Granarolo', done: false }, { id: 's3', name: 'Carote', done: false }, { id: 's2', name: 'Pane', done: true }],
+  log: [['Yogurt', 'yogurt', 'c'], ['Uova', 'uova', 'c'], ['Uova', 'uova', 'c'], ['Insalata', 'insalata', 'b']].map(x => ({ name: x[0], food: x[1], type: x[2], date: T })) };
+[['Mozzarella', 'Vallelata', 'mozzarella', 0], ['Petto di pollo', 'Aia', 'pollo', 1], ['Latte intero', 'Granarolo', 'latte', 2, 'frigo', 2], ['Uova fresche', '', 'uova', 2, 'frigo', 6], ['Zucchine', '', 'zucchine', 3],
+ ['Parmigiano Reggiano 24 mesi', 'Parmareggio', 'formaggio', 12], ['Insalata', '', 'insalata', 5], ['Yogurt greco', 'Fage', 'yogurt', 9, 'frigo', 4], ['Prosciutto cotto', 'Rovagnati', 'salumi', 7], ['Burro', 'Lurpak', 'burro', 30], ['Pomodori', '', 'pomodori', 6],
+ ['Pancarré', 'Mulino Bianco', 'pane', 6, 'dispensa'], ['Lasagne di casa', '', 'avanzi', 50, 'freezer', 2], ['Merluzzo', 'Findus', 'pesce', 80, 'freezer'], ['Passata', 'Mutti', 'passata', 300, 'dispensa', 2], ['Spaghetti n.5', 'Barilla', 'pasta', 500, 'dispensa', 3],
+ ["Tonno all'olio", 'Rio Mare', 'tonno', 700, 'dispensa', 4], ['Mele', '', 'mele', 14, 'dispensa', 5], ['Riso', 'Gallo', 'riso', 400, 'dispensa'], ['Ceci', 'Valfrutta', 'legumi', 500, 'dispensa']]
+  .forEach((x, i) => d.items.push({ id: 'd' + i, name: x[0], brand: x[1], food: x[2], exp: Core.addDays(T, x[3]), place: x[4] || 'frigo', qty: x[5] || 1, added: Core.addDays(T, -2), est: false, img: '', code: '' }));
+Core.markSeen(q.get('v') ? d.items : d.items.slice(2), d.seen, T);
+localStorage.setItem('frigo-v1', JSON.stringify(d));
+if (!q.get('t')) location.replace('/');
+else { document.write('<iframe id=f src="/" style="position:fixed;top:0;left:0;width:100%;height:100%;border:0"></iframe>');
+  document.getElementById('f').onload = e => { const D = e.target.contentDocument;
+    q.get('t').split('|').forEach((t, i) => setTimeout(() => [...D.querySelectorAll('button')].filter(b => b.textContent.trim().startsWith(t)).pop().click(), 2200 + i * 300)); }; }
+</script>
