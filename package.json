@@ -7,6 +7,10 @@
     "start": "node tools/serve.js",
     "test": "node --test test/core.test.js test/foto.test.js test/progetto.test.js",
     "test:ui": "node test/ui.mjs",
-    "test:sync": "node --test test/sync.test.js"
+    "test:sync": "node --test test/sync.test.js",
+    "test:archivio": "node --test test/archivio.test.js"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
   }
 }

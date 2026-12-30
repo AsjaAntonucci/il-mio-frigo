@@ -7,7 +7,8 @@ Stati: ⬜ da fare · 🔄 in corso · ✅ fatto e verificato · ⏸ rimandato (
 1. Scrivere qui il piano: integrazioni, correzioni, funzioni nuove.
 2. Realizzarlo.
 3. Rileggere tutto il codice scritto e controllare l'integrazione con il resto (non solo i test).
-4. Se tutti i flussi sono provati, nel codice e a schermo: versione, commit, push, pubblicazione.
+4. Se tutti i flussi sono provati, nel codice e a schermo: aggiornare la versione e **mostrare il risultato**.
+5. Solo dopo l'ok: commit, push, pubblicazione.
 
 ---
 
@@ -32,7 +33,7 @@ Metodo: `open-code-review` in modalità delegata (regole di OCR, lettura fatta d
 | R12 | Media | `test/` | Nessuna prova automatica delle schermate; `node --test` scrive sempre sull'archivio vero | ✅ |
 | R13 | Media | `app/js/app.js` | Dopo una modifica si torna sempre a "Tutto", perdendo il ripiano che si stava guardando | ✅ |
 | R14 | Bassa | `tools/serve.js` | Il controllo sulla cartella accetta anche cartelle sorelle con lo stesso inizio di nome; immagini senza tipo | ✅ |
-| R15 | Alta | `supabase/schema.sql` | `frigo_crea` è pubblica, senza limite di frequenza e con tetto di 200 frighi: chiunque può esaurirlo e bloccare i nuovi collegamenti | ⏸ tocca l'archivio in produzione, serve una decisione |
+| R15 | Alta | `supabase/schema.sql` | `frigo_crea` è pubblica, senza limite di frequenza e con tetto di 200 frighi: chiunque può esaurirlo e bloccare i nuovi collegamenti | ✅ [migrazione](../supabase/migrazioni/README.md) applicata: 20 creazioni al giorno per rete, frighi mai usati tolti dopo 2 giorni, tetto a 2000 |
 | R16 | Alta | `android/app/build.gradle` | L'APK è firmato con la chiave di debug del PC di chi lo crea: da un altro PC gli aggiornamenti non si installano | ⏸ serve la chiave originale |
 | R17 | Bassa | `app/js/app.js` | Nel browser il tasto indietro esce dall'app invece di chiudere la finestra | ⏸ prossima versione |
 
@@ -63,13 +64,18 @@ Metodo: `open-code-review` in modalità delegata (regole di OCR, lettura fatta d
 | Ricerca foto con i servizi veri | ✅ |
 | Controllo visivo delle schermate | ✅ |
 | Rilettura del codice nuovo | ✅ |
-| Sito pubblicato e funzionante | ⬜ |
+| Aggiornamento dalla 3.0 già installata, senza perdere i prodotti | ✅ |
+| Sito pubblicato e funzionante, anche senza internet | ✅ |
 
 ### E. Diario
 - 2026-12-30 — Review iniziale e piano.
 - 2026-12-30 — Realizzati R1–R14 e F1–F8. Rimandati R15, R16, R17.
 - 2026-12-30 — Rilettura del codice nuovo: trovati e corretti la foto automatica che restava dopo un cambio di nome, una marca corta riconosciuta dentro un'altra parola ("Aia" in "Caiazzo"), "Avanzi" sostituito dal nome scritto, ricerche doppie per lo stesso prodotto, titolo su quattro righe sul tablet in verticale.
 - 2026-12-30 — Prove prima del rilascio: logica 34 su 34, schermate superate a 320, 390, 768, 1280 px e telefono in orizzontale, sincronizzazione 2 su 2.
+- 2026-12-30 — Pubblicata la 3.1.0 (tag `v3.1.0`). Sul sito: file identici a quelli provati, prodotto aggiunto per codice con la sua foto, tutte le sezioni aperte, avvio senza internet. Il passaggio dalla 3.0 conserva i prodotti; la versione nuova compare alla seconda apertura.
+- 2026-12-30 — Regola nuova: prima di ogni commit e push si mostra la versione aggiornata e si aspetta l'ok.
+- 2026-12-30 — R15: migrazione, ritorno indietro e 16 prove su un PostgreSQL locale (`npm run test:archivio`), comprese le richieste contemporanee e il flusso delle app 3.0 e 3.1.
+- 2026-12-30 — R15 applicata all'archivio vero, dopo l'ok (prima: 0 frighi, funzione identica a `schema.sql`). Sincronizzazione vera 2 su 2, permessi invariati, l'indirizzo arriva al database e un `cf-connecting-ip` inventato viene respinto da Cloudflare (403). Il rifiuto al ventunesimo frigo è provato solo in locale.
 
 ### F. Non verificato in questa versione
 - **App Android**: `MainActivity.java`, `Net.java` e `build.gradle` sono cambiati ma non compilati (manca l'SDK) né provati su un dispositivo. L'APK pubblicato resta il 3.0.
