@@ -12,10 +12,13 @@ export async function apri(page: Page, percorso: string) {
 /** Firefox scrive nella console anche gli avvisi del riquadro di Cloudflare, che non è nostro. L'altro lo scrive a volte lo script di Cloudflare mentre il suo riquadro si apre: il gettone arriva lo stesso (visto 90 volte su 90). */
 const DI_CLOUDFLARE = (testo: string) => /Permissions Policy: Skipping unsupported feature name.*challenges\.cloudflare\.com/.test(testo) || testo.startsWith("Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://challenges.cloudflare.com')")
 
+/** Lo scrive Playwright: nelle prove il service worker è spento (playwright.config.ts). */
+export const DI_PLAYWRIGHT = (testo: string) => testo.startsWith('Service Worker registration blocked by Playwright')
+
 /** Niente scorrimento laterale, aree da toccare di 44 px, testi leggibili, accessibilità, nessun errore nella console. */
 export async function controllaVista(page: Page, percorso: string, nome: string) {
   const errori: string[] = []
-  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !DI_CLOUDFLARE(m.text())) errori.push(m.text()) })
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !DI_CLOUDFLARE(m.text()) && !DI_PLAYWRIGHT(m.text())) errori.push(m.text()) })
   page.on('pageerror', (e) => errori.push(e.message))
   await apri(page, percorso)
   await controllaAperta(page)

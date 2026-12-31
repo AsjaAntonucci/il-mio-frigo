@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import type { Articolo } from '@/dominio/articolo.ts'
 import { ErroreDati, erroreDati } from './errori.ts'
-import { richieste } from './richieste.ts'
+import { correggi as cambia, richieste } from './richieste.ts'
 import { supabase } from './supabase.ts'
 
 export type Esito = 'consumato' | 'buttato'
 const CHIAVE = { queryKey: ['articoli'] }
 const schema = z.object({ rimasti: z.number(), registrati: z.number() })
-const correggi = (come: (prima: Articolo[]) => Articolo[]) => { richieste.setQueriesData<Articolo[]>(CHIAVE, (prima) => prima && come(prima)) }
+const correggi = (come: (prima: Articolo[]) => Articolo[]) => { cambia<Articolo[]>('articoli', (prima) => prima && come(prima)) }
 
 async function manda(p_id: string, p_articolo: string, p_esito: Esito, p_quantita: number) {
   const r = await supabase.rpc('registra_esito', { p_id, p_articolo, p_esito, p_quantita }).abortSignal(AbortSignal.timeout(10_000))

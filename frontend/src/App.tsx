@@ -2,13 +2,12 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { Fragment } from 'react'
 import { HashRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { Guscio } from './componenti/Guscio.tsx'
-import { Intestazione } from './componenti/Intestazione.tsx'
 import { ProviderMessaggio } from './componenti/Messaggio.tsx'
-import { Stato } from './componenti/Stato.tsx'
 import { ProviderCategorie } from './dati/categorie.tsx'
 import { richieste } from './dati/richieste.ts'
+import { PreparaSpesa } from './dati/spesa.ts'
 import { dopoAccesso } from './dati/invito.ts'
-import { eraDentro, ProviderSessione, useSessione } from './dati/sessione.tsx'
+import { ProviderSessione, useSessione } from './dati/sessione.tsx'
 import { Accedi } from './schermate/accesso/Accedi.tsx'
 import { Conferma } from './schermate/accesso/Conferma.tsx'
 import { Invito } from './schermate/accesso/Invito.tsx'
@@ -74,10 +73,9 @@ function SoloDentro() {
   const { pathname, search } = useLocation()
   // Da Profilo si esce apposta: chi accede dopo, magari un'altra persona, comincia dal frigo.
   if (stato === 'fuori') return <Navigate to="/accedi" replace state={pathname.startsWith('/profilo') ? null : { da: pathname + search }} />
-  // Chi era già dentro non vede la porta nemmeno per un attimo.
-  if (stato === 'attesa' && !eraDentro()) return <Porta>{ATTESA}</Porta>
+  if (!utente) return <Porta>{ATTESA}</Porta>
   // La chiave chiude tutto se da un'altra scheda entra un'altra persona: una domanda o una bozza della prima non devono agire per lei.
-  return <Guscio>{stato === 'attesa' ? <><Intestazione titolo="Frigo" /><Stato tipo="caricamento" titolo="Apro il frigo" testo="Un momento." /></> : <Fragment key={utente?.id}><Outlet /></Fragment>}</Guscio>
+  return <Guscio><PreparaSpesa /><Fragment key={utente.id}><Outlet /></Fragment></Guscio>
 }
 
 /**

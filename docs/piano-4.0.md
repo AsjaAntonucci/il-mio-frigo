@@ -395,9 +395,32 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 ### Compito 14: copia offline
 **File:** `src/sw.ts`, `src/dati/copia.ts`
 **Produce:** `salvaCopia(utente, dati)`, `leggiCopia(utente)`, `cancellaCopia()` su IndexedDB `frigo4`.
-- [ ] Il file pubblicato si chiama `sw.js`, **lo stesso indirizzo della 3.1**: solo così i telefoni già installati si aggiornano. Conserva soltanto le schermate, in memorie con prefisso `casa4-`; mai le risposte di Supabase. Ignora ogni indirizzo sotto `/v3/` e non elimina memorie `frigo-`.
-- [ ] Versione nuova pronta: avviso "È disponibile una versione nuova" con "Aggiorna", mai un ricaricamento mentre una scheda è aperta.
-- [ ] Prove: senza rete l'elenco si vede con "Aggiornato alle 18:20" e i pulsanti di modifica disattivati con il motivo; un altro account sullo stesso dispositivo non vede la copia del primo.
+- [x] Il file pubblicato si chiama `sw.js`, **lo stesso indirizzo della 3.1**: solo così i telefoni già installati si aggiornano. Conserva soltanto le schermate, in memorie con prefisso `casa4-`; mai le risposte di Supabase. Ignora ogni indirizzo sotto `/v3/` e non elimina memorie `frigo-`.
+- [x] Versione nuova pronta: avviso "È disponibile una versione nuova" con "Aggiorna", mai un ricaricamento mentre una scheda è aperta.
+- [x] Prove: senza rete l'elenco si vede con "Aggiornato alle 18:20" e i pulsanti di modifica disattivati con il motivo; un altro account sullo stesso dispositivo non vede la copia del primo.
+
+#### Diario del compito 14 (2026-12-31)
+| Scelta | Perché |
+|---|---|
+| La copia sta in `localStorage`, non in IndexedDB | all'uscita si cancella subito e per certo, anche chiudendo l'app un attimo dopo; mille prodotti ci stanno |
+| Si copiano solo prodotti, spesa e categorie | meno dati sul dispositivo: persone e prodotti buttati si vedono quando torna la rete |
+| Si copia solo ciò che il server ha confermato, con la sua ora; una spunta non cambia quell'ora | altrimenti i dati di ieri sembrerebbero di oggi |
+| La spesa si legge appena si entra, anche senza aprirla | al negozio, senza segnale, deve esserci |
+| Accesso scaduto e niente rete: si resta dentro e si vede la copia; se il server rifiuta l'accesso si esce | l'accesso dura un'ora: al negozio è quasi sempre scaduto |
+| Quando torna la rete si azzera `lastRefreshFailure`, un campo interno di Supabase | senza, per un minuto l'app non riusciva né a leggere né a salvare. Una prova si accorge se il campo cambia nome |
+| "Esci" senza rete chiede conferma, poi è immediato e chiude anche le altre schede | senza rete non si può rientrare |
+| I pulsanti si spengono solo quando il dispositivo dice di non avere rete | con una rete che non risponde si prova, si legge l'errore e niente si perde |
+| Prima di aggiungere una voce alla spesa si rilegge la lista, se quella che si vede è una copia | una voce tolta da altri risultava aggiunta, e si perdeva |
+| `sw.js` scarica i file con la versione in fondo all'indirizzo, e si ferma se la pagina non è della stessa versione | dopo una pubblicazione GitHub Pages può dare per qualche minuto file di prima |
+| Dalla 3.1 si passa subito alla 4.0, senza avviso; tra due 4.0 si aspetta "Aggiorna" | chi arriva dalla 3.1 ha già davanti la pagina nuova |
+| Aggiunti `manifest.webmanifest` e l'icona da 512 | mancavano: servono per installare l'app |
+| `<meta name="text-scale">` in `index.html` | con il testo grande di Android Chrome ingrandiva solo alcune scritte; dal 146 ingrandisce tutta l'app insieme. Sui Chrome più vecchi resta com'era: si legge, ma non è uniforme |
+
+**Per i compiti seguenti**
+- 15: `avvio.js` e ogni file nuovo in `public/` si conservano da soli; la compilazione si ferma se la pagina cita un file del sito che non è conservato.
+- Provato su un telefono virtuale (Android 14, Chrome 113): accesso, aggiunta, fotocamera accesa, installazione, modalità aereo ad app chiusa, versione nuova, orizzontale. In Chrome 113 con una finestra aperta il primo Indietro va perso e alla pagina non arriva niente: succede anche con un `<dialog>` da solo, quindi non si corregge da qui.
+- 16: provare su un telefono vero l'apertura senza rete, l'avviso di versione nuova e il passaggio dalla 3.1 installata.
+- Minori rimandati: chi apre `/v3/` dopo la 4.0 riceve la versione seguente senza dover toccare "Aggiorna" (la pagina aperta non si ricarica); i ripiani si spostano quando compare la riga "Senza rete"; se il pulsante che ha il fuoco si spegne, il fuoco della tastiera si perde.
 
 ### Compito 15: dati della 3.1 e `/v3/`
 **File:** `src/dominio/importa31.ts`, `src/schermate/accesso/Importa.tsx`, `public/avvio.js`, `tools/pubblica4.sh`
@@ -405,7 +428,7 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 - [ ] Identificativi ricavati da frigorifero e id della 3.1: ripetere la copia non crea doppioni. `frigo-v1` si legge soltanto.
 - [x] `avvio.js`: `#unisci=…` → `v3/#unisci=…`; browser sotto i minimi → pagina di spiegazione con link a `v3/`. (2026-12-31)
 - [x] `pubblica4.sh <cartella>`: build della 4.0 nella radice, `app/` in `v3/`. `frigo.apk` sta solo nella radice, dove portano già i link della 3.1. Lo esegue `sito.yml` a ogni push su `main` (2026-12-31).
-- **Anticipato su richiesta dell'utente:** la 4.0 va all'indirizzo principale prima dell'archivio nuovo. Finché `VITE_TURNSTILE_CHIAVE` è vuota la pagina di accesso lo dice e rimanda alla 3.1. Finché il compito 14 non produce `sw.js`, `pubblica4.sh` ne mette uno di passaggio (`tools/sw-passaggio.js`), senza memoria: la 4.0 non si apre ancora senza rete.
+- **Anticipato su richiesta dell'utente:** la 4.0 va all'indirizzo principale prima dell'archivio nuovo. Finché `VITE_TURNSTILE_CHIAVE` è vuota la pagina di accesso lo dice e rimanda alla 3.1. Dal compito 14 si apre anche senza rete.
 - [ ] Prove: dati veri di esempio della 3.0 e della 3.1, dati rovinati, 500 prodotti, copia ripetuta; **telefono con la 3.1 installata**: aggiornamento, dati presenti, copia riuscita, `/v3/` ancora funzionante anche senza rete; link creato dal tablet che arriva a `/v3/` e si collega (archivio locale).
 
 ### Compito 16: verifica finale e pubblicazione

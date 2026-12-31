@@ -11,6 +11,7 @@ import { nomeDi, useArticoli } from '@/dati/articoli.ts'
 import { useCatalogo } from '@/dati/catalogo.ts'
 import { ErroreDati, messaggioErrore } from '@/dati/errori.ts'
 import { annullaEsito, type Esito, registraEsito } from '@/dati/movimenti.ts'
+import { useSenzaRete } from '@/dati/rete.ts'
 import { useSessione } from '@/dati/sessione.tsx'
 import type { Articolo } from '@/dominio/articolo.ts'
 import { consiglioPer, NOMI_POSTI } from '@/dominio/categorie.ts'
@@ -21,15 +22,17 @@ import { useOggi } from '@/lib/useOggi.ts'
 import { Modifica } from '../aggiungi/Modifica.tsx'
 
 const PARTICIPI: Record<Esito, readonly [uno: string, tanti: string]> = { consumato: ['consumato', 'consumati'], buttato: ['buttato', 'buttati'] }
+const APRO = 'Apro il frigo'
 
 /** Il prodotto si apre sopra il frigo, che resta com'era. */
 export function Dettaglio() {
   const { id, azione } = useParams()
   const { utente } = useSessione()
-  const { articoli } = useArticoli()
+  const { articoli, stato, errore } = useArticoli()
   const oggi = useOggi(), avvisa = useMessaggio()
   const articolo = articoli.find((x) => x.id === id), chi = articolo?.creato_da ?? null
-  const { data: nome } = useQuery({ queryKey: ['nome', chi], queryFn: () => nomeDi(chi), enabled: chi !== null && chi !== utente?.id, staleTime: Infinity })
+  // null: non si è potuto leggere, per esempio senza rete. Si richiede al ritorno della rete e riaprendo.
+  const { data: nome } = useQuery({ queryKey: ['nome', chi], queryFn: () => nomeDi(chi), enabled: chi !== null && chi !== utente?.id, staleTime: (q) => (q.state.data == null ? 0 : Infinity) })
 
   const togli = async (a: Articolo, esito: Esito, quanti: number) => {
     const tutto = quanti >= a.quantita
@@ -48,7 +51,7 @@ export function Dettaglio() {
   }
   return (
     <FinestraProdotto
-      id={id} articolo={articolo} oggi={oggi} inModifica={azione === 'modifica'}
+      id={id} articolo={articolo} oggi={oggi} inModifica={azione === 'modifica'} inArrivo={stato !== 'pronto' && !errore}
       aggiuntoDa={chi === null ? null : chi === utente?.id ? 'Te' : nome === undefined ? '…' : nome}
       onTogli={(a, esito, quanti) => { void togli(a, esito, quanti) }}
     />
@@ -60,24 +63,27 @@ interface Proprieta {
   articolo: Articolo | undefined
   oggi: DataIso
   inModifica?: boolean
+  /** La lettura nuova non è ancora finita: se il prodotto non c'è può ancora arrivare. */
+  inArrivo?: boolean
   /** null se non si sa. */
   aggiuntoDa?: string | null
   onTogli: (a: Articolo, esito: Esito, quanti: number) => void
 }
-export function FinestraProdotto({ id, articolo, oggi, inModifica = false, aggiuntoDa = null, onTogli }: Proprieta) {
+export function FinestraProdotto({ id, articolo, oggi, inModifica = false, inArrivo = false, aggiuntoDa = null, onTogli }: Proprieta) {
   const vai = useNavigate(), { search } = useLocation(), azione = useNavigationType()
   const chiudi = () => { indietroO(vai, { pathname: '/', search }) }
   // Se un altro lo toglie mentre lo si modifica, la scheda resta: lo dirà il salvataggio.
   const [aperto, segna] = useState(articolo)
   if (articolo && articolo !== aperto) segna(articolo)
+  const attesa = inArrivo && !articolo && !(aperto && inModifica)
   const sulRipiano = () => (azione === NavigationType.Push && id ? document.querySelector(`.merce [data-id="${CSS.escape(id)}"] svg`) : null)
   return (
-    <Finestra titolo={inModifica && aperto ? `Modifica ${aperto.nome}` : articolo?.nome ?? 'Prodotto non trovato'} onChiudi={chiudi} da={sulRipiano}>
-      <Passaggio key={String(inModifica)}>
+    <Finestra titolo={inModifica && aperto ? `Modifica ${aperto.nome}` : articolo?.nome ?? (attesa ? APRO : 'Prodotto non trovato')} onChiudi={chiudi} da={sulRipiano}>
+      <Passaggio key={`${inModifica} ${attesa}`}>
         {aperto && inModifica ? <Modifica articolo={aperto} /> : (
           articolo
             ? <Dati articolo={articolo} oggi={oggi} aggiuntoDa={aggiuntoDa} onTogli={onTogli} onModifica={() => { void vai({ pathname: `/prodotto/${encodeURIComponent(articolo.id)}/modifica`, search }, { replace: true }) }} />
-            : <NonTrovato />
+            : <NonTrovato attesa={attesa} />
         )}
       </Passaggio>
     </Finestra>
@@ -114,21 +120,21 @@ function Dati({ articolo: a, oggi, aggiuntoDa, onTogli, onModifica }: { articolo
       </div>
       <BarraAzioni>
         <Bottone tipo="neutro" onClick={() => { void chiudi() }}>Chiudi</Bottone>
-        <Bottone tipo="elimina" onClick={() => { void togli('buttato') }}>Buttato</Bottone>
-        <Bottone tipo="modifica" onClick={onModifica}>Modifica</Bottone>
-        <Bottone tipo="conferma" onClick={() => { void togli('consumato') }}>Consumato</Bottone>
+        <Bottone tipo="elimina" rete onClick={() => { void togli('buttato') }}>Buttato</Bottone>
+        <Bottone tipo="modifica" rete onClick={onModifica}>Modifica</Bottone>
+        <Bottone tipo="conferma" rete onClick={() => { void togli('consumato') }}>Consumato</Bottone>
       </BarraAzioni>
     </>
   )
 }
 
-function NonTrovato() {
-  const { chiudi } = useFinestra()
+function NonTrovato({ attesa }: { attesa: boolean }) {
+  const { chiudi } = useFinestra(), senzaRete = useSenzaRete()
   return (
     <>
       <div className="corpo">
-        <h2 tabIndex={-1} data-fuoco="" className="text-[1.375rem] outline-none">Prodotto non trovato</h2>
-        <p>Forse è stato tolto dal frigo.</p>
+        <h2 tabIndex={-1} data-fuoco="" className="text-[1.375rem] outline-none">{attesa ? APRO : 'Prodotto non trovato'}</h2>
+        {attesa ? <p role="status">Un momento.</p> : <p>{senzaRete ? 'Non è tra i prodotti salvati su questo dispositivo.' : 'Forse è stato tolto dal frigo.'}</p>}
       </div>
       <BarraAzioni><Bottone tipo="neutro" onClick={() => { void chiudi() }}>Chiudi</Bottone></BarraAzioni>
     </>

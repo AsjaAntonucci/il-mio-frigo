@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link, useParams } from 'react-router'
+import { BottoneSolo } from '@/componenti/BarraAzioni.tsx'
 import { Bottone } from '@/componenti/Bottone.tsx'
 import { IconaProdotto } from '@/componenti/IconaProdotto.tsx'
 import { Intestazione } from '@/componenti/Intestazione.tsx'
@@ -81,7 +82,7 @@ function NelFrigo({ ricetta, articoli }: { ricetta: Dati } & Pick<ReturnType<typ
         ))}
       </Elenco>
       {/* Finché non si sa che cosa c'è già nella lista non si offre di aggiungere. */}
-      {stato !== 'attesa' && daMettere.length > 0 && <div className="mt-3.5"><Bottone tipo="conferma" onClick={() => { void metti() }}>Metti nella spesa: {daMettere.map((r) => r.nome.toLowerCase()).join(', ')}</Bottone></div>}
+      {stato !== 'attesa' && daMettere.length > 0 && <div className="mt-3.5"><BottoneSolo tipo="conferma" onClick={() => { void metti() }}>Metti nella spesa: {daMettere.map((r) => r.nome.toLowerCase()).join(', ')}</BottoneSolo></div>}
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -12,8 +12,9 @@ import { Profilo } from './Profilo.tsx'
 interface Lettura { frigo: unknown; errore: unknown; riprova: () => void }
 const rete = vi.hoisted(() => {
   const lettura: Lettura = { frigo: undefined, errore: null, riprova: () => {} }
+  const sprechi: { righe: unknown[] | undefined; errore: unknown } = { righe: [], errore: null }
   return {
-    lettura,
+    lettura, sprechi,
     rinominaFrigorifero: vi.fn(), rinominaPersona: vi.fn(), rimuoviPersona: vi.fn(), esciDalFrigo: vi.fn(), leggiMieiDati: vi.fn(),
     creaInvito: vi.fn(), esci: vi.fn(),
   }
@@ -26,7 +27,7 @@ vi.mock('@/dati/frigorifero.ts', () => ({
   linkInvito: (codice: string) => `https://prova.test/#/invito/${codice}`,
 }))
 vi.mock('@/dati/sessione.tsx', () => ({ useSessione: () => ({ stato: 'dentro', utente: { id: 'a', email: 'anna@prova.test', nome: 'Anna' } }), esci: rete.esci }))
-vi.mock('@/dati/sprechi.ts', () => ({ useSprechi: () => ({ righe: [], errore: null, riprova: () => {} }) }))
+vi.mock('@/dati/sprechi.ts', () => ({ useSprechi: () => ({ ...rete.sprechi, riprova: () => {} }) }))
 
 const persona = (id: string, nome: string, altro: Partial<PersonaDelFrigo> = {}): PersonaDelFrigo => ({ id, nome, proprietario: false, io: false, ...altro })
 const ANNA = persona('a', 'Anna', { proprietario: true, io: true }), BRUNO = persona('b', 'Bruno'), CARLA = persona('c', 'Carla')
@@ -36,9 +37,11 @@ const ospite = () => casa([persona('b', 'Bruno', { proprietario: true }), person
 
 let richieste = new QueryClient()
 beforeEach(() => {
+  onlineManager.setOnline(true)
   richieste = new QueryClient()
   for (const f of Object.values(rete)) if (vi.isMockFunction(f)) f.mockReset()
   rete.lettura = { frigo: casa(), errore: null, riprova: vi.fn() }
+  rete.sprechi = { righe: [], errore: null }
   rete.creaInvito.mockResolvedValue({ codice: 'a'.repeat(64), scade: new Date(Date.now() + 86_400_000).toISOString() })
   rete.esci.mockResolvedValue(null)
 })
@@ -273,4 +276,69 @@ test('"Esci" esce da qui; "Esci da tutti i dispositivi" dice se non ci riesce', 
   expect(screen.getByRole('alert').textContent).toContain('Non riesco a collegarmi')
   await user.click(bottone('Esci'))
   expect(rete.esci).toHaveBeenLastCalledWith('qui')
+})
+const senzaRete = () => { act(() => { onlineManager.setOnline(false) }) }
+const spento = (nome: string, dove = screen as Pick<typeof screen, 'getByRole'>) => {
+  const b = dove.getByRole<HTMLButtonElement>('button', { name: nome })
+  return [b.disabled, document.getElementById(b.getAttribute('aria-describedby') ?? '')?.textContent]
+}
+const MOTIVO = 'Senza rete puoi solo guardare.', ASPETTA = 'Manca la rete: aspetta che torni.'
+test('senza rete: ciò che scrive si spegne e il motivo è in alto, una volta sola; "Esci" no', () => {
+  mostra(casa([ANNA, BRUNO]))
+  senzaRete()
+  for (const nome of ['Invita una persona', 'Esci da tutti i dispositivi']) expect([nome, ...spento(nome)]).toEqual([nome, true, MOTIVO])
+  const motivo = screen.getByText(MOTIVO)
+  expect(motivo.previousElementSibling?.tagName).toBe('HEADER')
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Esci' }).disabled).toBe(false)
+})
+test('senza rete le righe si aprono lo stesso: dentro il pulsante è spento e dice perché', async () => {
+  const { user } = mostra(casa([ANNA, BRUNO]))
+  senzaRete()
+  for (const [riga, pulsante] of [['Anna anna@prova.test', 'Salva'], ['Il mio frigo Cambia nome', 'Salva'], ['Bruno Rimuovi dal frigo', 'Rimuovi']] as const) {
+    await user.click(screen.getByRole('button', { name: riga }))
+    expect([riga, ...spento(pulsante, finestra())]).toEqual([riga, true, ASPETTA])
+    await user.click(finestra().getByRole('button', { name: 'Annulla' }))
+    await chiusa()
+  }
+})
+test('la rete cade con la domanda aperta: non si esce dal frigo', async () => {
+  const { user } = mostra(ospite())
+  await user.click(bottone('Esci dal frigo'))
+  senzaRete()
+  expect(spento('Esci dal frigo', finestra())).toEqual([true, ASPETTA])
+})
+test('senza rete una sezione mai letta dice solo quando si vedrà; una già letta resta com\'è', () => {
+  const RETE = new ErroreDati('rete'), POI = 'Si vede quando torna la rete.'
+  rete.lettura = { frigo: undefined, errore: RETE, riprova: () => {} }
+  rete.sprechi = { righe: undefined, errore: RETE }
+  const { rerender } = mostra()
+  const sprechi = () => within(screen.getByRole('region', { name: 'Prodotti buttati' }))
+  expect(sprechi().getByRole('button', { name: 'Riprova' })).toBeTruthy()
+  senzaRete()
+  for (const s of [sezione(), sprechi()]) {
+    expect(s.getByText(POI)).toBeTruthy()
+    expect([s.queryByRole('alert'), s.queryByRole('status'), s.queryByRole('button', { name: 'Riprova' })]).toEqual([null, null, null])
+  }
+  rete.lettura = { ...rete.lettura, frigo: casa([ANNA, BRUNO]) }
+  rete.sprechi = { righe: [], errore: RETE }
+  rerender(albero())
+  expect(screen.queryByText(POI)).toBeNull()
+  expect(screen.queryByText(/Non riesco a collegarmi/)).toBeNull()
+  expect(sprechi().getByText(/^Ancora niente da mostrare/)).toBeTruthy()
+  expect(sezione().getByRole('button', { name: /^Bruno/ })).toBeTruthy()
+})
+test('"Esci" senza rete: prima lo chiede, perché poi non si rientra', async () => {
+  const { user } = mostra()
+  senzaRete()
+  await user.click(bottone('Esci'))
+  expect(rete.esci).not.toHaveBeenCalled()
+  expect(screen.getByRole('dialog', { name: 'Esci senza rete?' })).toBeTruthy()
+  expect(finestra().getByRole('heading', { name: 'Esci senza rete?' })).toBeTruthy()
+  expect(finestra().getByText('Per rientrare serve la rete: fino ad allora non vedi più il frigo.')).toBeTruthy()
+  await user.click(finestra().getByRole('button', { name: 'Annulla' }))
+  await chiusa()
+  expect(rete.esci).not.toHaveBeenCalled()
+  await user.click(bottone('Esci'))
+  await user.click(finestra().getByRole('button', { name: 'Esci' }))
+  expect(rete.esci).toHaveBeenCalledExactlyOnceWith('qui')
 })

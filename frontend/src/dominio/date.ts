@@ -39,6 +39,16 @@ export function dataEstesa(d: DataIso): string {
   return `${g.getUTCDate()} ${MESI_INTERI[g.getUTCMonth()] ?? ''} ${g.getUTCFullYear()}`
 }
 
+const ORA = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' })
+/** Quando è successo, per chi guarda "adesso": "alle 18:20", "ieri alle 18:20", "il 28 dicembre alle 18:20". */
+export function momento(ms: number, adesso: DataIso): string {
+  const quando = new Date(ms), giorno = oggi(quando), ora = `alle ${ORA.format(quando)}`, passati = giorniTra(giorno, adesso)
+  if (passati === 0) return ora
+  if (passati === 1) return `ieri ${ora}`
+  const data = giorno.slice(0, 4) === adesso.slice(0, 4) ? dataEstesa(giorno).slice(0, -5) : dataEstesa(giorno)
+  return `${/^(8|11) /.test(data) ? "l'" : 'il '}${data} ${ora}`
+}
+
 export function dataBreve(d: DataIso): string {
   const g = new Date(inMs(d))
   return `${g.getUTCDate()} ${MESI[g.getUTCMonth()] ?? ''} ${g.getUTCFullYear()}`

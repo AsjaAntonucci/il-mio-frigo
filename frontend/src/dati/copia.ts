@@ -7,6 +7,30 @@ export const CHIAVE_BOZZA = `${PREFISSO}bozza`
 export const CHIAVE_INVITO = `${PREFISSO}invito`
 /** Le scadenze già annunciate a questa persona. */
 export const CHIAVE_AVVISI = `${PREFISSO}avvisi`
+/** Di chi sono i dati copiati su questo dispositivo. */
+export const CHIAVE_UTENTE = `${PREFISSO}utente`
+const COPIA = `${PREFISSO}copia.`
+
+/**
+ * L'ultima lettura riuscita, per consultare il frigo senza rete. Ogni copia dice di chi è e di quando.
+ * Sta in localStorage, non in IndexedDB: all'uscita si cancella subito e per certo, anche chiudendo l'app un attimo dopo.
+ */
+export function salvaCopia(utente: string, nome: string, dati: unknown, quando: number) {
+  // Una risposta in ritardo non deve lasciare niente di chi è appena uscito.
+  if (localStorage.getItem(CHIAVE_UTENTE) !== utente) return
+  try { localStorage.setItem(COPIA + nome, JSON.stringify({ utente, quando, dati })) } catch { /* Senza spazio resta la copia di prima, con la sua ora. */ }
+}
+/** null se non c'è, è illeggibile o è di un altro. */
+export function leggiCopia(utente: string, nome: string): { dati: unknown; quando: number } | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(COPIA + nome) ?? 'null') as { utente?: unknown; quando?: unknown; dati?: unknown } | null
+    return c?.utente === utente && typeof c.quando === 'number' ? { dati: c.dati, quando: c.quando } : null
+  } catch { return null }
+}
+/** Il frigo è un altro: ciò che si era copiato non vale più. */
+export function cancellaCopia() {
+  for (const chiave of Object.keys(localStorage)) if (chiave.startsWith(COPIA)) localStorage.removeItem(chiave)
+}
 
 function bozzaDi(): unknown {
   try { return (JSON.parse(sessionStorage.getItem(CHIAVE_BOZZA) ?? 'null') as { utente?: unknown } | null)?.utente } catch { return undefined }

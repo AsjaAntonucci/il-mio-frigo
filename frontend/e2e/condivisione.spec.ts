@@ -257,6 +257,7 @@ test('eliminare l\'account da un frigo condiviso: dice a chi resta, e chi resta 
   expect(await nomi(bruno.db)).toEqual(['Latte'])
 })
 test('profilo, invito e anteprima a tutte le misure, con nomi molto lunghi', async ({ browser }) => {
+  test.slow() // sei misure per ogni schermata, e WebKit con tutto il resto acceso ci mette di più
   const anna = await entra(browser, 'W'.repeat(40)), bruno = await entra(browser, 'Bruno', ['Pane']), carla = await dispositivo(await creaAccount(persona('M'.repeat(40))))
   await insieme(anna.db, carla.db)
   await anna.db.from('frigorifero').update({ nome: 'M'.repeat(40) }).neq('nome', '')

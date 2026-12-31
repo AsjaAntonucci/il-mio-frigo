@@ -35,6 +35,20 @@ test('ogni schermata a ogni misura, senza errori nella console', async ({ page }
   }
   expect(errori).toEqual([])
 })
+test('il testo grande scelto nel telefono ingrandisce tutta l\'app, non solo alcune scritte', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Lo si può fingere solo in Chromium')
+  test.setTimeout(180_000)
+  const schermate = await dentro(page)
+  await (await page.context().newCDPSession(page)).send('Emulation.setEmulatedOSTextScale', { scale: 2 })
+  for (const schermata of schermate) {
+    await test.step(schermata || 'frigo', async () => {
+      await apri(page, schermata)
+      await pronta(page)
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('32px')
+      for (const [width, height] of MISURE) { await page.setViewportSize({ width, height }); await controllaAperta(page) }
+    })
+  }
+})
 for (const width of [320, 390]) {
   test(`testo al 200% a ${width} px: niente esce di lato e ogni comando si raggiunge`, async ({ page }) => {
     test.setTimeout(120_000)
@@ -139,6 +153,8 @@ test('solo tastiera: dal menu a un prodotto consumato, sempre vedendo dove si è
   await vaiA(/^Consumato$/)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  // Il messaggio arriva quando la finestra ha finito di chiudersi: prima, quaranta Tab passerebbero in un decimo di secondo.
+  await expect(page.getByRole('button', { name: 'Ripristina' })).toBeVisible()
   await vaiA(/^Ripristina$/)
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: /Latte intero/ })).toBeVisible()

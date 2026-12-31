@@ -9,3 +9,7 @@ export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.m
     detectSessionInUrl: false,
   },
 })
+
+// Se senza rete non riesce a rinnovare l'accesso, Supabase per un minuto ripete quell'errore senza riprovare: anche a rete tornata.
+// Non c'è un comando per farglielo dimenticare; se in una versione nuova il campo cambia nome lo dice rete.test.tsx.
+window.addEventListener('online', () => { Reflect.set(supabase.auth, 'lastRefreshFailure', null) })

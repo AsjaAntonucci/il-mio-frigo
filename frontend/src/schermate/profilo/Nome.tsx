@@ -44,7 +44,7 @@ export function Nome({ titolo, valore, onSalva }: Proprieta) {
       </div>
       <BarraAzioni>
         <Bottone tipo="annulla" onClick={() => { void chiudi() }}>Annulla</Bottone>
-        <Bottone tipo="conferma" type="submit">{inCorso ? 'Un momento…' : 'Salva'}</Bottone>
+        <Bottone tipo="conferma" type="submit" rete>{inCorso ? 'Un momento…' : 'Salva'}</Bottone>
       </BarraAzioni>
     </form>
   )

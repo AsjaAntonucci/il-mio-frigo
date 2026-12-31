@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { onlineManager } from '@tanstack/react-query'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
@@ -14,6 +15,7 @@ vi.mock('@/dati/categorie.tsx', () => ({ creaCategoria: vi.fn() }))
 const crea = vi.mocked(creaCategoria)
 beforeEach(() => {
   crea.mockReset()
+  onlineManager.setOnline(true)
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
   Element.prototype.scrollIntoView = () => undefined
 })
@@ -118,4 +120,18 @@ test('se il salvataggio non riesce lo dice e si può riprovare; doppio tocco, un
     await user.click(screen.getByRole('button', { name: 'Crea categoria' }))
   }
   expect(cambia.mock.calls).toEqual([['miaabcdefghijkl']])
+})
+test('senza rete si sceglie tra quelle che ci sono, ma non se ne creano', async () => {
+  const user = await apri('', creaCatalogo([]))
+  act(() => { onlineManager.setOnline(false) })
+  const crea = screen.getByRole<HTMLButtonElement>('button', { name: 'Nuova categoria' })
+  expect(crea.disabled).toBe(true)
+  expect(document.getElementById(crea.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Senza rete puoi solo guardare.')
+  await user.type(screen.getByLabelText('Cerca una categoria'), 'qwertyz')
+  // Qui il pulsante sta in mezzo alla finestra: il motivo gli sta sotto, e resta uno solo.
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Crea «qwertyz»' }).disabled).toBe(true)
+  expect(screen.getAllByText('Senza rete puoi solo guardare.')).toHaveLength(1)
+  await user.clear(screen.getByLabelText('Cerca una categoria'))
+  await user.click(screen.getByRole('option', { name: 'Burro' }))
+  expect(cambia.mock.calls).toEqual([['burro']])
 })

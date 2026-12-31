@@ -14,5 +14,5 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true
   },
-  "include": ["vite.config.ts", "licenze.ts"]
+  "include": ["vite.config.ts", "licenze.ts", "sw-build.ts"]
 }

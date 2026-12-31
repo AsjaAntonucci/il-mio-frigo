@@ -3,6 +3,7 @@ import { z } from 'zod'
 import type { DataIso } from '@/dominio/date.ts'
 import { inizioSprechi, type Movimento } from '@/dominio/sprechi.ts'
 import { ErroreDati, erroreDati } from './errori.ts'
+import { useStato } from './letture.ts'
 import { useSessione } from './sessione.tsx'
 import { supabase } from './supabase.ts'
 
@@ -26,6 +27,6 @@ export async function leggiSprechi(oggi: DataIso): Promise<Movimento[]> {
 
 export function useSprechi(oggi: DataIso) {
   const { utente } = useSessione()
-  const { data, error, isFetching, refetch } = useQuery({ queryKey: ['sprechi', utente?.id, oggi], queryFn: () => leggiSprechi(oggi), enabled: utente !== null, refetchOnWindowFocus: true })
-  return { righe: data, errore: isFetching && !data ? null : error, riprova: () => { void refetch() } }
+  const { data, error, dataUpdatedAt, isFetching, refetch } = useQuery({ queryKey: ['sprechi', utente?.id, oggi], queryFn: () => leggiSprechi(oggi), enabled: utente !== null, refetchOnWindowFocus: true })
+  return { righe: data, errore: useStato({ data, error, dataUpdatedAt, isFetching }).errore, riprova: () => { void refetch() } }
 }

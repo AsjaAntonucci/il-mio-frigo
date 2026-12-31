@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
+import { cancellaCopia } from './copia.ts'
 import { ErroreDati, erroreDati } from './errori.ts'
+import { useStato } from './letture.ts'
 import { richieste } from './richieste.ts'
 import { useSessione } from './sessione.tsx'
 import { supabase } from './supabase.ts'
@@ -39,11 +41,11 @@ export async function leggiFrigorifero(io: string): Promise<Frigorifero> {
 /** "ogni": millisecondi tra una lettura e l'altra. Più spesso mentre si aspetta che qualcuno entri. */
 export function useFrigorifero(ogni = 60_000) {
   const { utente } = useSessione()
-  const { data, error, isFetching, refetch } = useQuery({
+  const { data, error, dataUpdatedAt, isFetching, refetch } = useQuery({
     queryKey: ['frigorifero', utente?.id], queryFn: () => leggiFrigorifero(utente?.id ?? ''), enabled: utente !== null,
     refetchInterval: (q) => (q.state.data ? ogni : false), refetchOnWindowFocus: true,
   })
-  return { frigo: data, errore: isFetching && !data ? null : error, riprova: () => { void refetch() } }
+  return { frigo: data, errore: useStato({ data, error, dataUpdatedAt, isFetching }).errore, riprova: () => { void refetch() } }
 }
 const rileggi = () => { void richieste.invalidateQueries({ queryKey: ['frigorifero'] }) }
 
@@ -114,8 +116,8 @@ export async function esciDalFrigo(): Promise<'ok' | 'solo'> {
   cambiatoFrigo()
   return esito
 }
-/** Tutto ciò che si vede era dell'altro frigo. */
-const cambiatoFrigo = () => { void richieste.resetQueries() }
+/** Tutto ciò che si vede era dell'altro frigo, e anche ciò che si era copiato. */
+const cambiatoFrigo = () => { cancellaCopia(); void richieste.resetQueries() }
 
 /** Un file che si apre con qualunque programma di testo. */
 export const leggiMieiDati = async (): Promise<string> => JSON.stringify(leggi(z.record(z.string(), z.unknown()), await supabase.rpc('miei_dati').abortSignal(attesa())), null, 2)

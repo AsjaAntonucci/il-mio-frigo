@@ -8,7 +8,7 @@ const RUOLO = { caricamento: 'status', vuoto: undefined, errore: 'alert', 'senza
 interface Proprieta {
   tipo: keyof typeof RUOLO
   titolo: string
-  testo: string
+  testo?: string | undefined
   /** Un <Bottone>: finisce nella barra in basso, come in ogni altra schermata. */
   azione?: ReactNode
   /** Per un elenco vuoto: che cosa potrebbe starci. */
@@ -22,7 +22,7 @@ export function Stato({ tipo, titolo, testo, azione, icone }: Proprieta) {
       <section role={RUOLO[tipo]} className="mb-5 max-w-[60ch] py-4">
         {icone && <div className="vuoto" aria-hidden="true">{icone.map((c) => <IconaProdotto key={c} nome="" categoria={c} misura={56} />)}</div>}
         <h2 className="text-[1.375rem]">{titolo}</h2>
-        <p className="mt-1">{testo}</p>
+        {testo && <p className="mt-1">{testo}</p>}
       </section>
       {azione && <BarraAzioni>{azione}</BarraAzioni>}
     </>

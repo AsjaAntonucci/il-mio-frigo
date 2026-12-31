@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { expect, type Page, test } from '@playwright/test'
 import { creaAccount, dispositivo, insieme, metti, persona, type Riga, riga, SUPABASE } from '../prove/locale.ts'
-import { controllaAperta, MISURE, scatta } from './controlli.ts'
+import { controllaAperta, DI_PLAYWRIGHT, MISURE, scatta } from './controlli.ts'
 
 const tra = (giorni: number) => { const d = new Date(); d.setDate(d.getDate() + giorni); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const p = (nome: string, giorni: number, altro: Partial<Riga> = {}) => riga({ nome, scadenza: tra(giorni), ...altro })
@@ -206,7 +206,7 @@ test('300 prodotti, nomi lunghissimi e codice nel nome: a tutte le misure', asyn
   page.on('dialog', () => { throw new Error('Il nome è stato eseguito come codice') })
   await dentro(page, [p(LUNGO, 1, { marca: 'M'.repeat(80), quantita: 99, stimata: true }), p(CODICE, 0), ...Array.from({ length: 298 }, (_, i) => p(`Prodotto ${i}`, (i % 60) - 5))])
   const errori: string[] = []
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errori.push(m.text()) })
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !DI_PLAYWRIGHT(m.text())) errori.push(m.text()) })
   await page.goto('')
   await expect(page.locator('.merce').getByText(CODICE)).toBeVisible()
   await expect(page.locator('main img')).toHaveCount(0)
@@ -230,6 +230,7 @@ test('elenco, vuoto, errore e nessun risultato: a tutte le misure', async ({ pag
     }
   }
   await context.route(`${SUPABASE}/rest/**`, (r) => r.abort())
+  await page.evaluate(() => { localStorage.removeItem('frigo4.copia.articoli') }) // Mai letti su questo dispositivo: con la copia si vedrebbero (rete.spec.ts).
   await page.reload()
   await expect(page.getByRole('button', { name: 'Riprova' })).toBeVisible()
   for (const [width, height] of MISURE) { await page.setViewportSize({ width, height }); await controllaAperta(page); await page.screenshot({ path: `test-results/viste/${width}-elenco-errore.png` }) }

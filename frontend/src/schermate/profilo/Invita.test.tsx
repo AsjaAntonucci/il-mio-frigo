@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode, useSyncExternalStore } from 'react'
@@ -39,6 +39,7 @@ const condivisione = (fa: (x?: ShareData) => Promise<void>) => {
 }
 
 beforeEach(() => {
+  onlineManager.setOnline(true)
   rete.frigo = frigoCon('Anna')
   rete.crea.mockReset().mockResolvedValueOnce(invito('a')).mockResolvedValueOnce(invito('b'))
   rete.ogni.mockReset()
@@ -186,4 +187,13 @@ test('risposta tardiva: chiusa prima che l\'invito arrivi, non succede niente', 
   mostra(false)
   await act(async () => { attesa.risolvi(invito('a')); await attesa.promessa })
   expect(screen.queryByRole('dialog')).toBeNull()
+})
+test('senza rete il codice già pronto si manda lo stesso; un altro invito no', async () => {
+  apri()
+  await codice()
+  act(() => { onlineManager.setOnline(false) })
+  expect((bottone('Copia link') as HTMLButtonElement).disabled).toBe(false)
+  cambia(frigoCon('Anna', 'Bruno'))
+  expect((bottone("Invita un'altra persona") as HTMLButtonElement).disabled).toBe(true)
+  expect(screen.getByText('Senza rete puoi solo guardare.')).toBeTruthy()
 })

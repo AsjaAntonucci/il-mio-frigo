@@ -12,6 +12,7 @@ import { Vetrina } from '@/componenti/Vetrina.tsx'
 import { nomeDi, salvaArticolo, useArticoli } from '@/dati/articoli.ts'
 import { useCatalogo } from '@/dati/catalogo.ts'
 import { ErroreDati, messaggioErrore } from '@/dati/errori.ts'
+import { useSenzaRete } from '@/dati/rete.ts'
 import type { Articolo, DatiArticolo } from '@/dominio/articolo.ts'
 import { type Bozza, cambia, campiMancanti, type Mancante, perIlDatabase, scegliCategoria, scegliPosto, scriviNome } from '@/dominio/bozza.ts'
 import { NOMI_POSTI, POSTI } from '@/dominio/categorie.ts'
@@ -26,7 +27,7 @@ const VOCI_POSTO = POSTI.map((p) => ({ valore: p, nome: NOMI_POSTI[p] }))
 /** Un salvataggio alla volta: un doppio tocco non parte due volte. */
 function useInvio() {
   const occupato = useRef(false)
-  const [inCorso, segna] = useState(false)
+  const [inCorso, segna] = useState(false), senzaRete = useSenzaRete()
   const [errore, segnala] = useState<string>()
   const invia = async (azione: () => Promise<void>) => {
     if (occupato.current) return
@@ -35,7 +36,8 @@ function useInvio() {
     segnala(undefined)
     try { await azione() } catch (e) { segnala(messaggioErrore(e)) } finally { occupato.current = false; segna(false) }
   }
-  return { inCorso, errore, segnala, invia }
+  // Mentre si salva non si esce per sbaglio. Senza rete però la risposta può tardare molto: si deve poter uscire.
+  return { inCorso, legato: inCorso && !senzaRete, errore, segnala, invia }
 }
 /** Un errore in fondo a una scheda lunga resterebbe nascosto: ci si arriva da soli. */
 function Avviso({ children }: { children: ReactNode }) {
@@ -64,7 +66,7 @@ export function Scheda({ bozza: iniziale, origine, versione, onBozza, onSalvato,
   const [mancano] = useState<Mancante[]>(() => (origine === 'codice' ? campiMancanti(iniziale) : []))
   const [errori, segnaErrori] = useState<{ nome?: string | undefined; scadenza?: string | undefined }>({})
   const [aperto, apri] = useState(false)
-  const { inCorso, errore, segnala, invia } = useInvio()
+  const { inCorso, legato, errore, segnala, invia } = useInvio()
   const modulo = useRef<HTMLFormElement>(null)
   const { dati } = b
 
@@ -134,8 +136,8 @@ export function Scheda({ bozza: iniziale, origine, versione, onBozza, onSalvato,
         <Avviso>{errore}</Avviso>
       </fieldset>
       <BarraAzioni>
-        <Bottone tipo="annulla" disabled={inCorso} onClick={onAnnulla}>Annulla</Bottone>
-        <Bottone tipo="conferma" type="submit">{inCorso ? 'Un momento…' : origine === 'modifica' ? 'Salva' : 'Salva prodotto'}</Bottone>
+        <Bottone tipo="annulla" disabled={legato} onClick={onAnnulla}>Annulla</Bottone>
+        <Bottone tipo="conferma" type="submit" rete>{inCorso ? 'Un momento…' : origine === 'modifica' ? 'Salva' : 'Salva prodotto'}</Bottone>
       </BarraAzioni>
     </form>
   )
@@ -149,7 +151,7 @@ async function aggiungi(a: Salvato) {
 function Doppione({ gemello: primo, nuovo, onSalvato }: { gemello: Articolo; nuovo: Salvato; onSalvato: (a: Salvato) => void }) {
   const { torna } = useFinestra()
   const [gemello, imposta] = useState(primo)
-  const { inCorso, errore, segnala, invia } = useInvio()
+  const { legato, errore, segnala, invia } = useInvio()
   const totale = gemello.quantita + nuovo.quantita
   const unisci = async () => {
     const insieme = { ...gemello, quantita: totale }, r = await salvaArticolo(insieme, gemello.versione)
@@ -165,9 +167,9 @@ function Doppione({ gemello: primo, nuovo, onSalvato }: { gemello: Articolo; nuo
         <Avviso>{errore}</Avviso>
       </div>
       <BarraAzioni>
-        <Bottone tipo="neutro" disabled={inCorso} onClick={torna}>Indietro</Bottone>
-        <Bottone tipo="modifica" onClick={() => { void invia(async () => { await aggiungi(nuovo); onSalvato(nuovo) }) }}>Aggiungi a parte</Bottone>
-        {totale <= LIMITI.quantita && <Bottone tipo="conferma" onClick={() => { void invia(unisci) }}>Porta a {totale}</Bottone>}
+        <Bottone tipo="neutro" disabled={legato} onClick={torna}>Indietro</Bottone>
+        <Bottone tipo="modifica" rete onClick={() => { void invia(async () => { await aggiungi(nuovo); onSalvato(nuovo) }) }}>Aggiungi a parte</Bottone>
+        {totale <= LIMITI.quantita && <Bottone tipo="conferma" rete onClick={() => { void invia(unisci) }}>Porta a {totale}</Bottone>}
       </BarraAzioni>
     </>
   )
@@ -178,7 +180,7 @@ function Conflitto({ miei, attuale: primo, chi, onSalvato, onLascia }: { miei: S
   const [attuale, imposta] = useState(primo)
   // Uno solo: se la risposta si perde e si riprova, non diventano due prodotti.
   const [altroId] = useState(() => crypto.randomUUID())
-  const { inCorso, errore, segnala, invia } = useInvio()
+  const { legato, errore, segnala, invia } = useInvio()
   const legge = (a: Salvato) => ({
     Nome: a.nome, Marca: a.marca || 'nessuna', Formato: a.formato || 'nessuno', Categoria: catalogo.di(a.categoria).nome,
     Quantità: String(a.quantita), Dove: NOMI_POSTI[a.posto], Scadenza: dataEstesa(a.scadenza) + (a.stimata ? ', stimata' : ''),
@@ -201,8 +203,8 @@ function Conflitto({ miei, attuale: primo, chi, onSalvato, onLascia }: { miei: S
         <Avviso>{errore}</Avviso>
       </div>
       <BarraAzioni>
-        <Bottone tipo="neutro" disabled={inCorso} onClick={onLascia}>Lascia così</Bottone>
-        <Bottone tipo="conferma" onClick={() => { void invia(tieni) }}>Tieni i miei</Bottone>
+        <Bottone tipo="neutro" disabled={legato} onClick={onLascia}>Lascia così</Bottone>
+        <Bottone tipo="conferma" rete onClick={() => { void invia(tieni) }}>Tieni i miei</Bottone>
       </BarraAzioni>
     </>
   )
@@ -211,7 +213,7 @@ function Conflitto({ miei, attuale: primo, chi, onSalvato, onLascia }: { miei: S
 function Tolto({ dati, onSalvato }: { dati: Salvato; onSalvato: (a: Salvato) => void }) {
   const { chiudi } = useFinestra()
   const [nuovo] = useState(() => ({ ...dati, id: crypto.randomUUID() }))
-  const { inCorso, errore, invia } = useInvio()
+  const { legato, errore, invia } = useInvio()
   return (
     <>
       <div className="corpo">
@@ -220,8 +222,8 @@ function Tolto({ dati, onSalvato }: { dati: Salvato; onSalvato: (a: Salvato) => 
         <Avviso>{errore}</Avviso>
       </div>
       <BarraAzioni>
-        <Bottone tipo="neutro" disabled={inCorso} onClick={() => { void chiudi() }}>Chiudi</Bottone>
-        <Bottone tipo="conferma" onClick={() => { void invia(async () => { await aggiungi(nuovo); onSalvato(nuovo) }) }}>Rimettilo</Bottone>
+        <Bottone tipo="neutro" disabled={legato} onClick={() => { void chiudi() }}>Chiudi</Bottone>
+        <Bottone tipo="conferma" rete onClick={() => { void invia(async () => { await aggiungi(nuovo); onSalvato(nuovo) }) }}>Rimettilo</Bottone>
       </BarraAzioni>
     </>
   )

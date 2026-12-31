@@ -1,24 +1,22 @@
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, useMemo } from 'react'
 import { z } from 'zod'
-import { CATALOGO, type Categoria, type CategoriaMia, creaCatalogo, POSTI } from '@/dominio/categorie.ts'
+import { CATALOGO, type Categoria, type CategoriaMia, creaCatalogo } from '@/dominio/categorie.ts'
 import { ContestoCatalogo } from './catalogo.ts'
 import { ErroreDati, erroreDati } from './errori.ts'
-import { richieste } from './richieste.ts'
+import { interpretaCategorie, type StatoLettura, useStato } from './letture.ts'
+import { correggi as cambia, richieste } from './richieste.ts'
 import { useSessione } from './sessione.tsx'
 import { supabase } from './supabase.ts'
 
 const OGNI = 60_000
 const attesa = () => AbortSignal.timeout(15_000)
-const schema = z.array(z.object({ chiave: z.string(), nome: z.string(), icona: z.string(), posto: z.enum(POSTI), giorni: z.number() }))
 
 /** Le categorie create in questo frigo. */
 export async function leggiCategorie(): Promise<CategoriaMia[]> {
   const { data, error, status } = await supabase.from('categoria').select('chiave, nome, icona, posto, giorni').order('nome').abortSignal(attesa()).retry(false)
   if (error) throw erroreDati(error, status)
-  const r = schema.safeParse(data)
-  if (!r.success) throw new ErroreDati('server', r.error)
-  return r.data
+  return interpretaCategorie(data)
 }
 
 const useLettura = () => {
@@ -27,9 +25,9 @@ const useLettura = () => {
 }
 const NESSUNA: readonly CategoriaMia[] = []
 /** Solo quelle create nel frigo, per rinominarle ed eliminarle. */
-export function useCategorieMie(): { mie: readonly CategoriaMia[]; stato: 'attesa' | 'errore' | 'pronto'; errore: Error | null; riprova: () => void } {
-  const { data, error, isFetching, refetch } = useLettura()
-  return { mie: data ?? NESSUNA, stato: data ? 'pronto' : error && !isFetching ? 'errore' : 'attesa', errore: error, riprova: () => { void refetch() } }
+export function useCategorieMie(): { mie: readonly CategoriaMia[]; stato: StatoLettura['stato']; aggiornatoIl: number; errore: Error | null; riprova: () => void } {
+  const { data, error, dataUpdatedAt, isFetching, refetch } = useLettura()
+  return { mie: data ?? NESSUNA, ...useStato({ data, error, dataUpdatedAt, isFetching }), aggiornatoIl: dataUpdatedAt, riprova: () => { void refetch() } }
 }
 
 export function ProviderCategorie({ children }: { children: ReactNode }) {
@@ -39,7 +37,7 @@ export function ProviderCategorie({ children }: { children: ReactNode }) {
 }
 
 const correggi = (come: (prima: CategoriaMia[]) => CategoriaMia[]) => {
-  richieste.setQueriesData<CategoriaMia[]>({ queryKey: ['categorie'] }, (prima) => come(prima ?? []))
+  cambia<CategoriaMia[]>('categorie', (prima) => come(prima ?? []))
   void richieste.invalidateQueries({ queryKey: ['categorie'] })
 }
 const chiaveNuova = (): Categoria => `mia${Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => 'abcdefghijklmnopqrstuvwxyz'.charAt(n % 26)).join('')}`

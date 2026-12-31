@@ -92,6 +92,7 @@ test('senza rete: ciò che si è scritto non si perde, la spunta torna indietro;
   await page.getByText('Pane', { exact: true }).click()
   await expect(page.getByRole('checkbox', { name: 'Pane' })).not.toBeChecked()
   await expect(prese(page)).toHaveCount(0)
+  await page.evaluate(() => { localStorage.removeItem('frigo4.copia.spesa') }) // Mai letti su questo dispositivo: con la copia si vedrebbero (rete.spec.ts).
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Non riesco a leggere la lista' })).toBeVisible()
   await context.unroute(`${SUPABASE}/rest/**`)

@@ -1,4 +1,5 @@
 import { AuthApiError } from '@supabase/supabase-js'
+import { onlineManager } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
@@ -37,6 +38,7 @@ const conPersone = (...altri: string[]) => {
   leggi.mockReturnValue({ frigo, errore: null, riprova: () => {} })
 }
 beforeEach(() => {
+  onlineManager.setOnline(true)
   verifica.mockReset().mockResolvedValue()
   elimina.mockReset().mockResolvedValue('ok')
   conPersone()
@@ -138,4 +140,11 @@ test('annullato mentre si controlla la password: l\'account resta', async () => 
   await user.click(screen.getByRole('link', { name: 'Annulla' }))
   await act(async () => { finita(); await Promise.resolve() })
   expect(elimina).not.toHaveBeenCalled()
+})
+test('senza rete il pulsante si spegne e si può sempre annullare', () => {
+  apri()
+  act(() => { onlineManager.setOnline(false) })
+  expect(bottone().disabled).toBe(true)
+  expect(screen.getByText('Manca la rete: aspetta che torni.')).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Annulla' })).toBeTruthy()
 })

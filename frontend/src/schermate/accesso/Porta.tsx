@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { IconaProdotto } from '@/componenti/IconaProdotto.tsx'
+import { VersioneNuova } from '@/componenti/VersioneNuova.tsx'
 import { useSessione } from '@/dati/sessione.tsx'
 import { DURATE, muovi } from '@/lib/movimento.ts'
 
@@ -33,6 +34,7 @@ export function Porta({ children }: { children: ReactNode }) {
 
   return (
     <div ref={porta} className="porta">
+      <VersioneNuova />
       <div className="congelatore"><p>Il mio frigo</p><Maniglia /></div>
       <main ref={contenuto} tabIndex={-1} className="sportello">
         <div className="appeso"><Calamite />{children}</div>

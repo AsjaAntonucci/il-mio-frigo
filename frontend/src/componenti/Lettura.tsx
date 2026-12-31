@@ -1,5 +1,9 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { ErroreDati, messaggioErrore } from '@/dati/errori.ts'
+import { useSenzaRete } from '@/dati/rete.ts'
+import { momento } from '@/dominio/date.ts'
+import { useOggi } from '@/lib/useOggi.ts'
+import { SOLO_GUARDARE } from './BarraAzioni.tsx'
 import { Bottone } from './Bottone.tsx'
 import { Intestazione } from './Intestazione.tsx'
 import { Stato } from './Stato.tsx'
@@ -20,12 +24,30 @@ export function Lettura({ dati, titolo, attesa, guasto, children }: { dati: Dati
   return children
 }
 
-const ORA = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' })
-/** Si vede l'ultima lettura riuscita: lo si dice, con l'ora. */
-export function NonAggiornato({ dati: { stato, aggiornatoIl, errore } }: { dati: Dati }) {
+/** Aprendo l'app i dati nuovi di solito arrivano subito: prima di dirlo si aspetta un po'. */
+const PAZIENZA = 2000
+function useTarda(attesa: boolean): boolean {
+  const [tarda, segna] = useState(false)
+  useEffect(() => {
+    if (!attesa) return
+    const timer = setTimeout(() => { segna(true) }, PAZIENZA)
+    return () => { clearTimeout(timer); segna(false) }
+  }, [attesa])
+  return attesa && tarda
+}
+
+/** Si vede l'ultima lettura riuscita: lo si dice, con l'ora e il perché. Con un id ci si collegano i comandi spenti. */
+export function NonAggiornato({ id, dati: { stato, aggiornatoIl, errore } }: { id?: string; dati: Dati }) {
+  const senzaRete = useSenzaRete(), vecchio = stato === 'vecchio', oggi = useOggi()
+  const tarda = useTarda(vecchio && !senzaRete && !errore)
+  const quando = `Aggiornato ${momento(aggiornatoIl, oggi)}`
   return (
-    <p role="status" className="mb-4 font-semibold empty:hidden">
-      {stato === 'vecchio' && `Aggiornato alle ${ORA.format(aggiornatoIl)}. Non riesco ${errore instanceof ErroreDati && errore.tipo === 'rete' ? 'a collegarmi' : 'ad aggiornare'}.`}
+    <p id={id} role="status" className="mb-4 font-semibold empty:hidden">
+      {vecchio && (
+        senzaRete ? `${SOLO_GUARDARE} ${quando}.`
+          : errore ? `${quando}. Non riesco ${errore instanceof ErroreDati && errore.tipo === 'rete' ? 'a collegarmi' : 'ad aggiornare'}.`
+            : tarda && `${quando}. Cerco le novità.`
+      )}
     </p>
   )
 }

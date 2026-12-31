@@ -1,4 +1,5 @@
 import { AuthApiError } from '@supabase/supabase-js'
+import { onlineManager } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode } from 'react'
@@ -32,6 +33,7 @@ const verifica = vi.mocked(verificaPassword), cambia = vi.mocked(cambiaPassword)
 const rifiuto = (code: string) => new AuthApiError('server text', 400, code)
 beforeEach(() => {
   antibot.rotto = false
+  onlineManager.setOnline(true)
   verifica.mockReset().mockResolvedValue()
   cambia.mockReset().mockResolvedValue()
 })
@@ -156,4 +158,22 @@ test('anti-bot non caricato: avviso e Riprova, che non invia il modulo', async (
   await user.click(riprova)
   expect(await screen.findByRole('button', { name: 'Salva password' })).toBeTruthy()
   expect(screen.queryByText('Scrivi la password attuale')).toBeNull()
+})
+test('senza rete basta il motivo della barra; quando torna il controllo riparte da solo', async () => {
+  onlineManager.setOnline(false)
+  antibot.rotto = true
+  const user = apri()
+  await act(() => new Promise((fine) => { setTimeout(fine, 0) }))
+  expect(screen.getByText('Manca la rete: aspetta che torni.')).toBeTruthy()
+  expect(screen.queryByText(/anti-bot/)).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Riprova' })).toBeNull()
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Salva password' }).disabled).toBe(true)
+  await user.type(attuale(), 'vecchia-password')
+  await user.type(nuova(), 'nuova-password{Enter}')
+  expect(verifica).not.toHaveBeenCalled()
+  antibot.rotto = false
+  act(() => { onlineManager.setOnline(true) })
+  expect(screen.queryByText(/anti-bot/)).toBeNull()
+  await user.click(salva())
+  expect(await screen.findByRole('heading', { name: 'Pagina profilo' })).toBeTruthy()
 })

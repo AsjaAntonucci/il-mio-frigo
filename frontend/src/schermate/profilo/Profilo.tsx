@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
-import { BarraAzioni } from '@/componenti/BarraAzioni.tsx'
+import { useId, useMemo, useRef, useState } from 'react'
+import { BarraAzioni, SOLO_GUARDARE } from '@/componenti/BarraAzioni.tsx'
 import { Bottone } from '@/componenti/Bottone.tsx'
-import { Finestra } from '@/componenti/Finestra.tsx'
+import { Finestra, useFinestra } from '@/componenti/Finestra.tsx'
 import { Grafico } from '@/componenti/Grafico.tsx'
 import { IconaProdotto } from '@/componenti/IconaProdotto.tsx'
 import { Intestazione } from '@/componenti/Intestazione.tsx'
@@ -10,11 +10,12 @@ import { Comando, Elenco, RigaPersona, Voce } from '@/componenti/RigaProdotto.ts
 import { useCatalogo } from '@/dati/catalogo.ts'
 import { messaggioErrore } from '@/dati/errori.ts'
 import { leggiMieiDati, PERSONE_MASSIME, rinominaPersona, useFrigorifero } from '@/dati/frigorifero.ts'
+import { useSenzaRete } from '@/dati/rete.ts'
 import { esci, useSessione } from '@/dati/sessione.tsx'
 import { useSprechi } from '@/dati/sprechi.ts'
 import { riassumiSprechi } from '@/dominio/sprechi.ts'
 import { useOggi } from '@/lib/useOggi.ts'
-import { IlTuoFrigo } from './Frigorifero.tsx'
+import { IlTuoFrigo, QUANDO_TORNA, TITOLO_FINESTRA } from './Frigorifero.tsx'
 import { Invita } from './Invita.tsx'
 import { Nome } from './Nome.tsx'
 
@@ -25,17 +26,20 @@ export function Profilo() {
   const { frigo, errore, riprova } = useFrigorifero()
   const [nomeAperto, apriNome] = useState(false)
   const [invito, apriInvito] = useState(false)
+  const [uscita, chiediUscita] = useState(false)
+  const senzaRete = useSenzaRete(), avviso = useId()
   // Contenitore misurato: con il testo molto ingrandito la barra non resta fissa e i pulsanti vanno uno sotto l'altro.
   return (
     <div className="@container flex flex-1 flex-col">
       <Intestazione titolo="Profilo" />
+      <p id={avviso} role="status" className="mb-4 font-semibold empty:hidden">{senzaRete && SOLO_GUARDARE}</p>
       <div className="grid grid-cols-1 gap-7">
         <Elenco>
           <RigaPersona nome={utente?.nome ?? ''} sotto={utente?.email} onApri={() => { apriNome(true) }} />
         </Elenco>
         <IlTuoFrigo frigo={frigo} errore={errore} riprova={riprova} />
         <Sprechi />
-        <Account />
+        <Account avviso={avviso} />
       </div>
       {nomeAperto && (
         <Finestra titolo="Il tuo nome" onChiudi={() => { apriNome(false) }}>
@@ -44,16 +48,35 @@ export function Profilo() {
       )}
       {/* Resta aperta anche se intanto il frigo si riempie: deve poter dire chi è entrato. */}
       {invito && frigo && <Invita frigo={frigo} onChiudi={() => { apriInvito(false) }} />}
-      <BarraAzioni>
-        <Bottone tipo="neutro" onClick={() => { void esci('qui') }}>Esci</Bottone>
-        {frigo?.mio && frigo.persone.length < PERSONE_MASSIME && <Bottone tipo="conferma" onClick={() => { apriInvito(true) }}>Invita una persona</Bottone>}
+      {uscita && <Finestra titolo="Esci senza rete?" onChiudi={() => { chiediUscita(false) }}><EsciSenzaRete /></Finestra>}
+      <BarraAzioni detto={avviso}>
+        <Bottone tipo="neutro" onClick={() => { if (senzaRete) chiediUscita(true); else void esci('qui') }}>Esci</Bottone>
+        {frigo?.mio && frigo.persone.length < PERSONE_MASSIME && <Bottone tipo="conferma" rete onClick={() => { apriInvito(true) }}>Invita una persona</Bottone>}
       </BarraAzioni>
     </div>
   )
 }
 
-function Account() {
-  const oggi = useOggi(), avvisa = useMessaggio()
+/** Uscendo si perde la copia del frigo, e finché manca la rete non si rientra: meglio chiederlo. */
+function EsciSenzaRete() {
+  const { chiudi } = useFinestra()
+  return (
+    <>
+      <div className="corpo">
+        <h2 tabIndex={-1} data-fuoco="" className={TITOLO_FINESTRA}>Esci senza rete?</h2>
+        <p>Per rientrare serve la rete: fino ad allora non vedi più il frigo.</p>
+      </div>
+      <BarraAzioni>
+        <Bottone tipo="annulla" onClick={() => { void chiudi() }}>Annulla</Bottone>
+        <Bottone tipo="neutro" onClick={() => { void esci('qui') }}>Esci</Bottone>
+      </BarraAzioni>
+    </>
+  )
+}
+
+/** avviso: l'id della riga in alto che dice perché un pulsante è spento. */
+function Account({ avviso }: { avviso: string }) {
+  const oggi = useOggi(), avvisa = useMessaggio(), senzaRete = useSenzaRete()
   const [errore, segnaErrore] = useState<string>()
   const scaricando = useRef(false)
   const esciOvunque = async () => {
@@ -93,7 +116,7 @@ function Account() {
         <div className="grid justify-items-start gap-3">
           {/* Tra le due azioni che possono non riuscire: sotto il pulsante sembrerebbe solo suo. */}
           <p role="alert" className="font-semibold text-scaduto empty:hidden">{errore}</p>
-          <Bottone tipo="neutro" onClick={() => { void esciOvunque() }}>Esci da tutti i dispositivi</Bottone>
+          <Bottone tipo="neutro" rete aria-describedby={senzaRete ? avviso : undefined} onClick={() => { void esciOvunque() }}>Esci da tutti i dispositivi</Bottone>
         </div>
       </div>
     </section>
@@ -101,15 +124,16 @@ function Account() {
 }
 
 function Sprechi() {
-  const oggi = useOggi(), catalogo = useCatalogo()
+  const oggi = useOggi(), catalogo = useCatalogo(), senzaRete = useSenzaRete()
   const { righe, errore, riprova } = useSprechi(oggi)
   const dati = useMemo(() => righe && riassumiSprechi(righe, oggi, catalogo), [righe, oggi, catalogo])
   return (
     <section aria-labelledby="sprechi" className="max-w-colonna">
       <h2 id="sprechi" className={TITOLO}>Prodotti buttati</h2>
       {dati && righe?.length === 0 && <p>Ancora niente da mostrare. Quando segni un prodotto come consumato o buttato, qui vedi quanti ne finiscono nella spazzatura.</p>}
-      {!dati && !errore && <p role="status">Un momento.</p>}
-      {errore && (
+      {!dati && senzaRete && <p>{QUANDO_TORNA}</p>}
+      {!dati && !senzaRete && !errore && <p role="status">Un momento.</p>}
+      {errore && !senzaRete && (
         <div className="grid justify-items-start gap-3">
           <p role="alert" className="font-semibold">{messaggioErrore(errore)}</p>
           <Bottone tipo="neutro" onClick={riprova}>Riprova</Bottone>

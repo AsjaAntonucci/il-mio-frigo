@@ -6,10 +6,13 @@ import { useMessaggio } from '@/componenti/Messaggio.tsx'
 import { Comando, Elenco, RigaPersona, Voce } from '@/componenti/RigaProdotto.tsx'
 import { messaggioErrore } from '@/dati/errori.ts'
 import { esciDalFrigo, type Frigorifero, type PersonaDelFrigo, PERSONE_MASSIME, rimuoviPersona, rinominaFrigorifero } from '@/dati/frigorifero.ts'
+import { useSenzaRete } from '@/dati/rete.ts'
 import { Nome } from './Nome.tsx'
 
 const TITOLO = 'mb-2.5 text-[1.375rem]'
-const TITOLO_FINESTRA = 'text-[1.375rem] outline-none wrap-anywhere'
+/** Una sezione che non si è mai letta. Il perché è già scritto in cima al Profilo. */
+export const QUANDO_TORNA = 'Si vede quando torna la rete.'
+export const TITOLO_FINESTRA = 'text-[1.375rem] outline-none wrap-anywhere'
 
 /** Ogni finestra tiene i dati di quando si è aperta: l'elenco si rilegge da sé e intanto può cambiare. */
 type Aperta =
@@ -19,14 +22,15 @@ type Aperta =
 
 export function IlTuoFrigo({ frigo, errore, riprova }: { frigo: Frigorifero | undefined; errore: unknown; riprova: () => void }) {
   const [aperta, apri] = useState<Aperta | null>(null)
-  const chiudi = () => { apri(null) }
+  const chiudi = () => { apri(null) }, senzaRete = useSenzaRete()
   const insieme = frigo !== undefined && frigo.persone.length > 1
   return (
     <section aria-labelledby="il-frigo" className="max-w-colonna">
       <h2 id="il-frigo" className={TITOLO}>Il tuo frigo</h2>
       <div className="grid grid-cols-1 gap-3">
-        {!frigo && !errore && <p role="status">Un momento.</p>}
-        {!frigo && Boolean(errore) && (
+        {!frigo && senzaRete && <p>{QUANDO_TORNA}</p>}
+        {!frigo && !senzaRete && !errore && <p role="status">Un momento.</p>}
+        {!frigo && !senzaRete && Boolean(errore) && (
           <div className="grid justify-items-start gap-3">
             <p role="alert" className="font-semibold">{messaggioErrore(errore)}</p>
             <Bottone tipo="neutro" onClick={riprova}>Riprova</Bottone>
@@ -106,7 +110,7 @@ function Conferma({ titolo, bottone, azione, children }: { titolo: string; botto
       </div>
       <BarraAzioni>
         <Bottone tipo="annulla" onClick={() => { void chiudi() }}>Annulla</Bottone>
-        <Bottone tipo="elimina" onClick={() => { void esegui() }}>{inCorso ? 'Un momento…' : bottone}</Bottone>
+        <Bottone tipo="elimina" rete onClick={() => { void esegui() }}>{inCorso ? 'Un momento…' : bottone}</Bottone>
       </BarraAzioni>
     </>
   )

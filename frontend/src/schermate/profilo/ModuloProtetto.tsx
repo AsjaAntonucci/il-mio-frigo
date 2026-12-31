@@ -1,8 +1,9 @@
-import type { ReactElement, ReactNode, SubmitEventHandler } from 'react'
+import { type ReactElement, type ReactNode, type SubmitEventHandler, useEffectEvent, useLayoutEffect } from 'react'
 import { Link } from 'react-router'
 import { BarraAzioni } from '@/componenti/BarraAzioni.tsx'
 import { Bottone, type ProprietaBottone } from '@/componenti/Bottone.tsx'
 import { Intestazione } from '@/componenti/Intestazione.tsx'
+import { useSenzaRete } from '@/dati/rete.ts'
 import { useSessione } from '@/dati/sessione.tsx'
 import type { Controllo } from '../accesso/useControllo.ts'
 
@@ -19,8 +20,12 @@ interface Proprieta {
 }
 
 /** Struttura delle pagine dove si riscrive la password. */
-export function ModuloProtetto({ titolo, inCorso, errore, controllo: { riquadro, riprova, fallito }, pulsante, onInvia, children }: Proprieta) {
-  const { utente } = useSessione()
+export function ModuloProtetto({ titolo, inCorso, errore, controllo: { riquadro, riprova, fallito: nonCaricato }, pulsante, onInvia, children }: Proprieta) {
+  const { utente } = useSessione(), senzaRete = useSenzaRete()
+  // Senza rete il controllo non può caricarsi, e la barra dice già perché: quando la rete torna ci riprova da solo.
+  const fallito = nonCaricato && !senzaRete
+  const tornata = useEffectEvent(() => { if (nonCaricato) riprova() })
+  useLayoutEffect(() => { if (!senzaRete) tornata() }, [senzaRete])
   // Contenitore misurato, come in Profilo.
   return (
     <div className="@container flex flex-1 flex-col">
@@ -33,7 +38,7 @@ export function ModuloProtetto({ titolo, inCorso, errore, controllo: { riquadro,
           <div role="alert" className="font-semibold text-scaduto empty:hidden">
             {fallito ? 'Il controllo anti-bot non si è caricato. Controlla la rete o chi blocca la pubblicità, poi riprova.' : errore}
           </div>
-          <div ref={riquadro} hidden={fallito} />
+          <div ref={riquadro} hidden={nonCaricato} />
         </div>
         <BarraAzioni>
           <Bottone tipo="annulla" asChild><Link to="/profilo">Annulla</Link></Bottone>

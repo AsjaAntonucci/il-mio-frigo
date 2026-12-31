@@ -52,7 +52,7 @@ export function Elimina() {
   return (
     <ModuloProtetto
       titolo="Elimina account" inCorso={isSubmitting} errore={errors.root?.message} controllo={controllo} onInvia={(e) => { void handleSubmit(invia)(e) }}
-      pulsante={<Bottone tipo="elimina" type="submit">{isSubmitting ? 'Un momento…' : 'Elimina account'}</Bottone>}
+      pulsante={<Bottone tipo="elimina" type="submit" rete>{isSubmitting ? 'Un momento…' : 'Elimina account'}</Bottone>}
     >
       <p className="wrap-anywhere">{cheCosaSparisce(frigo)}</p>
       <p>Se vuoi una copia dei tuoi dati, prima scaricala dal profilo.</p>

@@ -37,7 +37,7 @@ function Contenuto({ allApertura }: { allApertura: Frigorifero }) {
           </div>
           <BarraAzioni>
             {neutro}
-            {persone.length < PERSONE_MASSIME && <Bottone tipo="conferma" onClick={ancora}>Invita un'altra persona</Bottone>}
+            {persone.length < PERSONE_MASSIME && <Bottone tipo="conferma" rete onClick={ancora}>Invita un'altra persona</Bottone>}
           </BarraAzioni>
         </>
       )}

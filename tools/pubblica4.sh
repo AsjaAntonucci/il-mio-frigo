@@ -8,7 +8,7 @@ if [ -n "$(ls -A "$D")" ]; then echo "La cartella $1 non è vuota" >&2; exit 1; 
 (cd "$S/frontend" && npm run build)
 cp -r "$S/frontend/dist/." "$D/"
 # Lo stesso nome della 3.1: solo così i telefoni che l'hanno installata si aggiornano.
-[ -f "$D/sw.js" ] || cp "$S/tools/sw-passaggio.js" "$D/sw.js"
+test -s "$D/sw.js"
 bash "$S/tools/pubblica.sh" "$D/v3"
 # I link della 3.1 portano a frigo.apk all'indirizzo principale.
 mv "$D/v3/README.md" "$D/v3/.nojekyll" "$D/"

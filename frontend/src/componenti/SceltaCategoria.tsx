@@ -3,7 +3,7 @@ import { useCatalogo } from '@/dati/catalogo.ts'
 import { creaCategoria } from '@/dati/categorie.tsx'
 import { messaggioErrore } from '@/dati/errori.ts'
 import { type Categoria, NOMI_POSTI, type Posto, POSTI, type VoceCategoria } from '@/dominio/categorie.ts'
-import { BarraAzioni } from './BarraAzioni.tsx'
+import { BarraAzioni, BottoneSolo } from './BarraAzioni.tsx'
 import { Bottone } from './Bottone.tsx'
 import { Campo } from './Campo.tsx'
 import { CampoRicerca, Scelta } from './Filtri.tsx'
@@ -89,13 +89,13 @@ function ElencoCategorie({ titolo, scelta, nome, soloIcone = false, onScelta }: 
           <div className="grid justify-items-start gap-3">
             <h3>{soloIcone ? 'Nessuna icona trovata' : 'Nessuna categoria trovata'}</h3>
             <p>{soloIcone ? 'Prova con una parola più semplice.' : "Prova con un'altra parola, oppure creala."}</p>
-            {!soloIcone && <Bottone tipo="conferma" onClick={crea}>Crea «{cercato}»</Bottone>}
+            {!soloIcone && <BottoneSolo tipo="conferma" onClick={crea}>Crea «{cercato}»</BottoneSolo>}
           </div>
         )}
       </div>
       <BarraAzioni>
         <Bottone tipo="neutro" onClick={torna}>Indietro</Bottone>
-        {!soloIcone && gruppi.length > 0 && <Bottone tipo="modifica" onClick={crea}>Nuova categoria</Bottone>}
+        {!soloIcone && gruppi.length > 0 && <Bottone tipo="modifica" rete onClick={crea}>Nuova categoria</Bottone>}
       </BarraAzioni>
     </>
   )
@@ -226,7 +226,7 @@ export function NuovaCategoria({ nome: iniziale, onFatta, onAnnulla }: { nome: s
       </div>
       <BarraAzioni>
         <Bottone tipo="annulla" onClick={onAnnulla ?? torna}>Annulla</Bottone>
-        <Bottone tipo="conferma" type="submit">{inCorso ? 'Un momento…' : 'Crea categoria'}</Bottone>
+        <Bottone tipo="conferma" type="submit" rete>{inCorso ? 'Un momento…' : 'Crea categoria'}</Bottone>
       </BarraAzioni>
     </form>
   )

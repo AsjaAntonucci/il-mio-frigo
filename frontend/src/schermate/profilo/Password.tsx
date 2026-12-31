@@ -45,7 +45,7 @@ export function Password() {
   return (
     <ModuloProtetto
       titolo="Cambia password" inCorso={isSubmitting} errore={errors.root?.message} controllo={controllo} onInvia={(e) => { void handleSubmit(invia)(e) }}
-      pulsante={<Bottone tipo="conferma" type="submit">{isSubmitting ? 'Un momento…' : 'Salva password'}</Bottone>}
+      pulsante={<Bottone tipo="conferma" type="submit" rete>{isSubmitting ? 'Un momento…' : 'Salva password'}</Bottone>}
     >
       <CampoPassword etichetta="Password attuale" autoComplete="current-password" errore={errors.attuale?.message} {...register('attuale')} />
       <CampoPassword etichetta="Nuova password" autoComplete="new-password" aiuto={`Almeno ${PASSWORD_MINIMA} caratteri.`} errore={errors.password?.message} {...register('password')} />

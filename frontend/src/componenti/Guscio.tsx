@@ -1,6 +1,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react'
 import { Link, NavigationType, useLocation, useNavigationType } from 'react-router'
 import { SEZIONI, type Sezione, sezioneDi } from './sezioni.tsx'
+import { VersioneNuova } from './VersioneNuova.tsx'
 
 /** Menu e contenuto. Nei moduli, su telefono, il menu lascia il posto alla barra delle azioni. */
 export function Guscio({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ export function Guscio({ children }: { children: ReactNode }) {
         tabIndex={-1}
         className="flex min-w-0 flex-1 flex-col px-4 pb-[calc(var(--sotto)+2.25rem)] outline-none has-[[data-barra]]:pb-(--sotto) md:px-8"
       >
+        <VersioneNuova />
         {children}
       </main>
     </div>

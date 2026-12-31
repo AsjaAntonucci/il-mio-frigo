@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import { licenze } from './licenze.ts'
+import { serviceWorker } from './sw-build.ts'
 
 /** Solo in sviluppo: stili inseriti da Vite e aggiornamento a caldo. */
 function politicaInSviluppo(): Plugin {
@@ -26,8 +27,8 @@ const campionario: Plugin = {
 
 export default defineConfig(({ mode }) => ({
   base: '/il-mio-frigo/',
-  plugins: [react(), tailwindcss(), politicaInSviluppo(), licenze, ...(mode === 'campionario' ? [campionario] : [])],
+  plugins: [react(), tailwindcss(), politicaInSviluppo(), licenze, mode === 'campionario' ? campionario : serviceWorker()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: { outDir: mode === 'production' ? 'dist' : `dist-${mode}`, target: ['chrome111', 'edge111', 'safari16.4', 'firefox128'] },
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], setupFiles: ['src/pulizia.test-setup.ts'], restoreMocks: true },
+  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}', 'sw-build.test.ts'], setupFiles: ['src/pulizia.test-setup.ts'], restoreMocks: true },
 }))

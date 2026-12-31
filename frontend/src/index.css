@@ -148,6 +148,17 @@
     .guscio, .guscio:has([data-modulo]) { --sotto: 0px; --sicuro: var(--margine); }
   }
 
+  /* Versione nuova: una riga scura sopra la fascia verde o sopra la porta, stessi margini di ciò che ha sotto. Vuota non occupa spazio. */
+  .versione > div { --fuoco: var(--sidebar-ring); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin-inline: -1rem; padding: 0.5rem 1rem; background: var(--scelto); color: var(--scelto-foreground); font-weight: 600; }
+  .versione span { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+  .versione button { margin-left: auto; }
+  .porta:has(> .versione) { grid-template-rows: auto auto 1fr; }
+  .porta > .versione > div { margin: 0; padding-inline: 1.25rem; }
+  @media (width >= 48rem) {
+    .versione > div { margin-inline: -2rem; padding-inline: 2rem max(2rem, calc(100% - 43rem)); }
+    .porta > .versione > div { padding-inline: max(3rem, 8vw) max(2rem, calc(100% - 27.5rem - max(3rem, 8vw))); }
+  }
+
   /* Fascia in cima a ogni schermata, con la guarnizione della porta sotto. */
   .testa { margin: 0 -1rem 1.5rem; padding: 1.375rem 1rem 1.5rem; background: var(--porta); color: var(--porta-foreground); border-bottom: 6px solid var(--guarnizione); }
   .testa:has(+ .ripiani), .testa:has(+ :empty + .ripiani), .testa:has(+ :empty + .avviso) { margin-bottom: 0; }
@@ -210,8 +221,29 @@
   @media (width >= 48rem) { .scena { margin-inline: -2rem; padding-inline: 2rem; } .scena .testa, .scena form, .inquadra { margin-inline: -2rem; } .scena form { padding: 1rem 2rem; } }
 
   /* Azioni in basso. I pulsanti finiscono dove finisce la colonna del contenuto. */
-  .barra { position: sticky; bottom: var(--sotto); z-index: 10; display: flex; align-items: flex-end; gap: 0.75rem; margin: auto -1rem 0; padding: 0.875rem 1rem calc(0.875rem + var(--sicuro)); background: var(--background); border-top: 1px solid var(--border); }
+  .barra { position: sticky; bottom: var(--sotto); z-index: 10; margin: auto -1rem 0; padding: 0.875rem 1rem calc(0.875rem + var(--sicuro)); background: var(--background); border-top: 1px solid var(--border); }
   @media (width >= 48rem) { .guscio .barra { margin-inline: -2rem; padding: 1rem max(2rem, calc(100% - 43rem)) calc(1rem + var(--sicuro)) 2rem; } }
+  .pulsanti { display: flex; align-items: flex-end; gap: 0.75rem; }
+
+  /* Senza rete. Il perché sta sopra i pulsanti, in una riga sua: loro restano dov'erano. */
+  .motivo { font-weight: 600; }
+  .motivo[data-acceso] { margin-bottom: 0.625rem; }
+  /* La barra è più alta di una riga: il fuoco e i messaggi non devono finirci sotto. */
+  :root:has(.motivo[data-acceso]) {
+    scroll-padding-bottom: 13.125rem;
+    .finestra { scroll-padding-bottom: 8.375rem; }
+    .messaggio { bottom: calc(13.625rem + env(safe-area-inset-bottom, 0px)); }
+    @media (width >= 48rem) { .messaggio { bottom: 8.875rem; } }
+  }
+  /* Schermo basso e testo ingrandito: fissa coprirebbe tutto il resto. */
+  @media (height <= 25rem) { @container (width < 30rem) { .barra:has(> .motivo[data-acceso]) { position: static; } } }
+  .legame:disabled { color: var(--muted-foreground); text-decoration: none; cursor: not-allowed; }
+  .nuova input:read-only { border-color: var(--border); background: var(--border); cursor: not-allowed; }
+  .nuova input:read-only::placeholder { color: inherit; }
+  .spesa li label:has(:disabled), .spesa li input:disabled { cursor: not-allowed; }
+  .spesa li label:has(:disabled):hover { background: none; }
+  .spesa li :disabled + .quadro { border-color: var(--input); background: var(--border); }
+  .spesa li :disabled:checked + .quadro { color: var(--foreground); }
 
   /* Porta: accesso e iscrizione, scritti su un foglio attaccato con due calamite. */
   .porta { container-type: inline-size; --fuoco: var(--ring); position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: auto 1fr; overflow: auto; background: linear-gradient(100deg, var(--porta-luce), var(--porta) 26%, var(--porta) 74%, var(--sidebar)); color: var(--porta-foreground); transform-origin: 0 50%; backface-visibility: hidden; }
@@ -253,9 +285,9 @@
   .finestra > .vista { container-type: inline-size; display: flex; flex-direction: column; min-height: 100%; outline: 0; }
   .finestra .barra { --sicuro: env(safe-area-inset-bottom, 0px); bottom: 0; margin: auto 0 0; padding: 0.75rem 1rem calc(0.75rem + var(--sicuro)); }
   /* Tre pulsanti o più su telefono: se non stanno in riga fanno due righe piene, con chi esce in basso. */
-  @container (width < 30rem) { .barra:has(> [data-lato] ~ [data-lato]):has(> [data-lato] > :nth-child(2)) { flex-wrap: wrap-reverse; } .barra:has(> [data-lato] ~ [data-lato]):has(> [data-lato] > :nth-child(2)) > [data-lato] { flex-grow: 1; } }
+  @container (width < 30rem) { .pulsanti:has(> [data-lato] ~ [data-lato]):has(> [data-lato] > :nth-child(2)) { flex-wrap: wrap-reverse; } .pulsanti:has(> [data-lato] ~ [data-lato]):has(> [data-lato] > :nth-child(2)) > [data-lato] { flex-grow: 1; } }
   /* Testo molto ingrandito: i pulsanti uno sotto l'altro, chi esce resta in basso. */
-  @container (width < 17rem) { .barra { position: static; flex-direction: column-reverse; align-items: stretch; } .barra > [data-lato="destra"] { margin-left: 0; } }
+  @container (width < 17rem) { .barra { position: static; } .pulsanti { flex-direction: column-reverse; align-items: stretch; } .pulsanti > [data-lato="destra"] { margin-left: 0; } }
   .corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.125rem; padding: 1.25rem 1rem; }
   @media (width >= 48rem) {
     .finestra { inset: 0; width: min(100% - 48px, 33.75rem); height: fit-content; margin: auto; border-radius: 1.5rem; }

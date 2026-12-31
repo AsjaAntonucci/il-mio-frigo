@@ -7,8 +7,10 @@ import { Finestra, Passaggio, useFinestra } from '@/componenti/Finestra.tsx'
 import { Intestazione } from '@/componenti/Intestazione.tsx'
 import { type GuastoLettore, Lettore, type Torcia } from '@/componenti/Lettore.tsx'
 import { useMessaggio } from '@/componenti/Messaggio.tsx'
+import { Stato } from '@/componenti/Stato.tsx'
 import { cancellaBozza, leggiBozza, salvaBozza } from '@/dati/bozza.ts'
 import type { Ricerca as Esito } from '@/dati/cerca.ts'
+import { useSenzaRete } from '@/dati/rete.ts'
 import { useSessione } from '@/dati/sessione.tsx'
 import { type Bozza, nuovaBozza } from '@/dominio/bozza.ts'
 import { normalizzaCodice } from '@/dominio/codice.ts'
@@ -108,14 +110,23 @@ const GUASTI: Record<GuastoLettore, { titolo: string; testo: string; riprova: bo
   lettore: { titolo: 'Il lettore non si è caricato', testo: 'Controlla la connessione, poi riprova. Oppure scrivi il numero sotto le barre.', riprova: true },
 }
 
-/** La schermata sotto la finestra. "attiva": senza finestre sopra. */
+/** La schermata sotto la finestra. Senza rete la fotocamera non c'è, quindi si spegne; quando torna si ricomincia. */
 function Pagina({ attiva }: { attiva: boolean }) {
+  // Sta qui perché le cifre già scritte si ritrovino.
+  const [numero, scrivi] = useState('')
+  if (!useSenzaRete()) return <Inquadra attiva={attiva} numero={numero} onNumero={scrivi} />
+  return <><Intestazione titolo="Aggiungi" /><Stato tipo="senza-rete" titolo="Senza rete non puoi aggiungere" testo="Appena torna la rete si accende la fotocamera." /></>
+}
+
+interface Cifre { numero: string; onNumero: (cifre: string) => void }
+/** "attiva": senza finestre sopra. */
+function Inquadra({ attiva, numero, onNumero }: { attiva: boolean } & Cifre) {
   const vai = useNavigate()
   const [guasto, segnaGuasto] = useState<GuastoLettore | null>(null)
   const [pronta, segnaPronta] = useState(false)
   const [torcia, segnaTorcia] = useState<Torcia | null>(null), [accesa, accendi] = useState(false)
   const [letto, segnaLetto] = useState<string | null>(null), [giaUno, segnaGiaUno] = useState(false)
-  const [lento, segnaLento] = useState(false)
+  const [lento, segnaLento] = useState(numero !== '')
 
   const cerca = useCallback((codice: string) => {
     segnaLetto(null)
@@ -144,7 +155,7 @@ function Pagina({ attiva }: { attiva: boolean }) {
           <h2 className="text-[1.375rem]">{titolo}</h2>
           <p>{testo}</p>
         </div>
-        <Numero onCerca={cerca} />
+        <Numero numero={numero} onNumero={onNumero} onCerca={cerca} />
         <BarraAzioni>{aMano}{riprova && <Bottone tipo="conferma" onClick={() => { segnaGuasto(null) }}>Riprova</Bottone>}</BarraAzioni>
       </>
     )
@@ -163,7 +174,7 @@ function Pagina({ attiva }: { attiva: boolean }) {
           if ('vibrate' in navigator && navigator.userActivation.hasBeenActive) navigator.vibrate(40)
         }}
       />
-      {lento && <Numero onCerca={cerca} />}
+      {lento && <Numero numero={numero} onNumero={onNumero} onCerca={cerca} />}
       <BarraAzioni>
         {torcia && <Bottone tipo="neutro" aria-pressed={accesa} onClick={() => { torcia(!accesa).then(() => { accendi(!accesa) }, () => { segnaTorcia(null) }) }}>Torcia</Bottone>}
         {aMano}
@@ -172,16 +183,16 @@ function Pagina({ attiva }: { attiva: boolean }) {
   )
 }
 
-function Numero({ onCerca }: { onCerca: (codice: string) => void }) {
-  const [numero, scrivi] = useState(''), [errore, segnala] = useState<string>()
+function Numero({ numero, onNumero, onCerca }: Cifre & { onCerca: (codice: string) => void }) {
+  const [errore, segnala] = useState<string>()
   const cerca = () => {
     const codice = normalizzaCodice(numero)
     if (codice === null) segnala(numero.trim() ? 'Questo numero non torna. Ricontrolla le cifre.' : 'Scrivi le cifre sotto le barre.')
-    else { scrivi(''); onCerca(codice) }
+    else { onNumero(''); onCerca(codice) }
   }
   return (
     <form noValidate className="grid max-w-110 justify-items-start gap-3 pb-6 *:first:w-full" onSubmit={(e) => { e.preventDefault(); cerca() }}>
-      <Campo etichetta="Numero sotto le barre" inputMode="numeric" autoComplete="off" maxLength={20} value={numero} errore={errore} onChange={(e) => { scrivi(e.target.value); segnala(undefined) }} />
+      <Campo etichetta="Numero sotto le barre" inputMode="numeric" autoComplete="off" maxLength={20} value={numero} errore={errore} onChange={(e) => { onNumero(e.target.value); segnala(undefined) }} />
       <Bottone tipo="conferma" type="submit">Cerca</Bottone>
     </form>
   )
