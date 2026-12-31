@@ -35,6 +35,33 @@ export function Riga({ nome, sotto, icona, onApri }: { nome: string; sotto: stri
   )
 }
 
+const FRECCIA = 'size-5 flex-none'
+/** Una riga che apre o fa qualcosa, senza cambiare pagina. */
+export function Comando({ titolo, sotto, onApri }: { titolo: string; sotto?: string; onApri: () => void }) {
+  return (
+    <li>
+      <button type="button" onClick={onApri} className={`${RIGA} cursor-pointer justify-between px-4 -outline-offset-3 hover:bg-muted`}>
+        <span className="min-w-0 wrap-anywhere"><strong className="font-semibold">{titolo}</strong>{sotto && <> <span className="block text-muted-foreground">{sotto}</span></>}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={FRECCIA}><path d="m9 6 6 6-6 6" /></svg>
+      </button>
+    </li>
+  )
+}
+/** Una persona, con la sua iniziale. Senza onApri si legge soltanto. */
+export function RigaPersona({ nome, sotto, onApri }: { nome: string; sotto?: string | undefined; onApri?: (() => void) | undefined }) {
+  const dentro = (
+    <>
+      <span className="persona" aria-hidden="true">{Array.from(nome)[0]?.toUpperCase()}</span>
+      {/* Con il testo ingrandito il nome va sotto la lettera, invece di restare in una colonna strettissima. */}
+      <span className="flex min-w-0 flex-[1_1_9rem] items-center gap-1">
+        <span className="min-w-0 flex-1 wrap-anywhere"><strong className="font-semibold">{nome}</strong>{sotto && <> <span className="block leading-snug text-muted-foreground">{sotto}</span></>}</span>
+        {onApri && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={FRECCIA}><path d="m9 6 6 6-6 6" /></svg>}
+      </span>
+    </>
+  )
+  return <li>{onApri ? <button type="button" onClick={onApri} className={`${RIGA} cursor-pointer flex-wrap px-4 -outline-offset-3 hover:bg-muted`}>{dentro}</button> : <div className={`${RIGA} flex-wrap px-4`}>{dentro}</div>}</li>
+}
+
 /** Una riga che porta altrove: nell'app, o con "fuori" a un altro sito in una scheda nuova. */
 export function Voce({ a, titolo, sotto, fuori = false }: { a: string; titolo: string; sotto?: string; fuori?: boolean }) {
   const classi = `${RIGA} justify-between px-4 -outline-offset-3 hover:bg-muted`

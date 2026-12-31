@@ -16,7 +16,7 @@ async function dentro(page: Page): Promise<string[]> {
   expect((await db.from('spesa').insert([{ id: crypto.randomUUID(), nome: 'Pane', categoria: 'pane', comprata: false }, { id: crypto.randomUUID(), nome: 'Mele', categoria: 'mele', comprata: true }])).error).toBeNull()
   expect((await db.rpc('registra_esito', { p_id: crypto.randomUUID(), p_articolo: latte.id, p_esito: 'buttato', p_quantita: 1 })).error).toBeNull()
   await page.addInitScript((s) => { if (!sessionStorage.getItem('messa')) { localStorage.setItem('frigo4.sessione', s); sessionStorage.setItem('messa', '1') } }, JSON.stringify(sessione))
-  return ['', `prodotto/${latte.id}`, `prodotto/${latte.id}/modifica`, 'ricette', `ricette/${RICETTE[0]?.id ?? ''}`, 'aggiungi', 'aggiungi/mano', 'spesa', 'profilo', 'profilo/categorie', 'profilo/licenze']
+  return ['', `prodotto/${latte.id}`, `prodotto/${latte.id}/modifica`, 'ricette', `ricette/${RICETTE[0]?.id ?? ''}`, 'aggiungi', 'aggiungi/mano', 'spesa', 'profilo', 'profilo/categorie', 'profilo/licenze', 'profilo/password', 'profilo/elimina']
 }
 /** Finché ciò che si aspetta dal server non c'è, si guarderebbe solo "Un momento". */
 const pronta = async (page: Page) => { await expect(page.getByText(/^Un momento\.?$/)).toHaveCount(0); await expect(page.getByRole('dialog').getByText('Apro')).toHaveCount(0) }

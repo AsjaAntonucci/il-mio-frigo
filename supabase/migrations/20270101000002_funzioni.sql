@@ -76,18 +76,19 @@ begin
   m := privato.io();
   if m.ruolo <> 'proprietario' then raise sqlstate 'PT403' using message = 'solo_proprietario'; end if;
   delete from privato.invito where scade < now();
+  -- Restano i 10 più recenti ancora buoni. Quelli usati non contano: fino a scadenza servono a dire "sei già dentro".
   delete from privato.invito where impronta in
-    (select impronta from privato.invito where frigorifero = m.frigorifero order by creato_il desc, impronta offset 9);
+    (select impronta from privato.invito where frigorifero = m.frigorifero and usato_il is null order by creato_il desc, impronta offset 9);
   insert into privato.invito (impronta, frigorifero, creato_da, scade) values (privato.impronta(codice), m.frigorifero, m.utente, fine);
   return json_build_object('codice', codice, 'scade', fine);
 end $$;
 
--- Cosa succederebbe usando l'invito: ok, scaduto, gia_membro, pieno.
+-- Cosa succederebbe usando l'invito: ok, scaduto, gia_membro, pieno. Uno già usato vale ancora per dire "sei già dentro".
 create function privato.esamina_invito(p_codice text, m public.membro, out esito text, out frigorifero uuid)
 language plpgsql set search_path = '' as $$
 begin
   select i.frigorifero into frigorifero from privato.invito i
-    where i.impronta = privato.impronta(p_codice) and i.usato_il is null and i.scade > now();
+    where i.impronta = privato.impronta(p_codice) and i.scade > now() and (i.usato_il is null or i.frigorifero = m.frigorifero);
   esito := case when frigorifero is null then 'scaduto' when frigorifero = m.frigorifero then 'gia_membro'
     when (select count(*) from public.membro x where x.frigorifero = esamina_invito.frigorifero) >= 10 then 'pieno' else 'ok' end;
 end $$;
@@ -161,15 +162,18 @@ begin
   return json_build_object('esito', 'ok');
 end $$;
 
+-- "non_c_e": la persona non è in questo frigo (più). La risposta non dice se esista altrove.
 create function public.rimuovi_membro(p_utente uuid) returns json
 language plpgsql security definer set search_path = '' as $$
 declare m public.membro;
 begin
   perform privato.turno();
   m := privato.io();
-  if m.ruolo <> 'proprietario' or p_utente is null or p_utente = m.utente
-    or not exists (select 1 from public.membro where utente = p_utente and frigorifero = m.frigorifero) then
+  if m.ruolo <> 'proprietario' or p_utente is null or p_utente = m.utente then
     raise sqlstate 'PT403' using message = 'non_permesso';
+  end if;
+  if not exists (select 1 from public.membro where utente = p_utente and frigorifero = m.frigorifero) then
+    return json_build_object('esito', 'non_c_e');
   end if;
   delete from public.membro where utente = p_utente;
   perform privato.nuovo_frigorifero(p_utente);

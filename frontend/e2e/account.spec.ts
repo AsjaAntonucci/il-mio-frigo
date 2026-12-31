@@ -1,56 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
-import { type Browser, expect, type Page, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+import { accedi, altroDispositivo, collegamento, iscrivi, messaggi, nuovoAccount, type Persona, persona, premi, SUPABASE, titolo } from './aiuti.ts'
 import { controllaAperta, controllaVista, MISURE } from './controlli.ts'
 
-const POSTA = 'http://127.0.0.1:54324/api/v1'
-const SUPABASE = 'http://127.0.0.1:54321'
-interface Messaggio { ID: string; Subject: string }
-
-const persona = () => ({ nome: 'Anna', email: `prova-${randomUUID()}@example.com`, password: `Prova-${randomUUID()}` })
-type Persona = ReturnType<typeof persona>
-
-async function messaggi(email: string, oggetto: string): Promise<Messaggio[]> {
-  const r = await fetch(`${POSTA}/search?query=${encodeURIComponent(`to:"${email}" subject:"${oggetto}"`)}`)
-  return ((await r.json()) as { messages: Messaggio[] }).messages
-}
-/** Il collegamento dell'ultima email con quell'oggetto. */
-async function collegamento(email: string, oggetto: string, quante = 1): Promise<string> {
-  await expect.poll(async () => (await messaggi(email, oggetto)).length, { timeout: 10_000 }).toBe(quante)
-  const id = (await messaggi(email, oggetto))[0]?.ID ?? ''
-  const { HTML } = (await (await fetch(`${POSTA}/message/${id}`)).json()) as { HTML: string }
-  return (/href="([^"]+)"/.exec(HTML)?.[1] ?? '').replaceAll('&amp;', '&').replaceAll('&#43;', '+')
-}
-const titolo = (page: Page, testo: string) => expect(page.getByRole('heading', { level: 1, name: testo, exact: true })).toBeVisible()
-const premi = (page: Page, nome: string) => page.getByRole('button', { name: nome, exact: true }).click()
-
-async function iscrivi(page: Page, p: Persona) {
-  await page.goto('#/iscriviti')
-  await page.getByLabel('Nome').fill(p.nome)
-  await page.getByLabel('Email').fill(p.email)
-  await page.getByLabel('Password', { exact: true }).fill(p.password)
-  await premi(page, 'Crea account')
-  await titolo(page, 'Controlla la posta')
-}
-async function accedi(page: Page, p: Persona, password = p.password) {
-  await page.goto('#/accedi')
-  await page.getByLabel('Email').fill(p.email)
-  await page.getByLabel('Password', { exact: true }).fill(password)
-  await premi(page, 'Accedi')
-}
-/** Account confermato e già dentro. */
-async function nuovoAccount(page: Page): Promise<Persona> {
-  const p = persona()
-  await iscrivi(page, p)
-  await page.goto(await collegamento(p.email, 'Conferma la tua email'))
-  await premi(page, 'Conferma email')
-  await titolo(page, 'Frigo')
-  return p
-}
-async function altroDispositivo(browser: Browser) {
-  const contesto = await browser.newContext()
-  return contesto.newPage()
-}
 const ritorna = (page: Page) => page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')) })
 
 test('iscrizione, conferma da un altro dispositivo, accesso, frigo vuoto', async ({ page, browser, request }) => {

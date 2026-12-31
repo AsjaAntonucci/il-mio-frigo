@@ -17,6 +17,13 @@ test("all'uscita sparisce tutto ciò che è della 4.0, tranne i dati della 3.1 e
   expect(Object.keys(localStorage).sort()).toEqual(['frigo-v1', CHIAVE_SESSIONE, `${CHIAVE_SESSIONE}-user`].sort())
   expect(Object.keys(sessionStorage)).toEqual(['altro'])
 })
+test("l'invito in sospeso resta se cambia account o l'accesso scade; con \"Esci\" sparisce", () => {
+  localStorage.setItem('frigo4.invito', 'x')
+  cancellaCopiaLocale('anna')
+  expect(localStorage.getItem('frigo4.invito')).toBe('x')
+  cancellaCopiaLocale()
+  expect(localStorage.getItem('frigo4.invito')).toBeNull()
+})
 test.each([
   ['invalid_credentials', 'Email o password non corrette.'],
   ['over_request_rate_limit', 'Troppi tentativi. Aspetta qualche minuto e riprova.'],

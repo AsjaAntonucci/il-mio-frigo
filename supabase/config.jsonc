@@ -54,6 +54,6 @@
     "secrets": { "ORIGINI": "http://127.0.0.1:4181,http://localhost:4181,http://localhost:5173" }
   },
   // Chi chiama lo controlla la funzione stessa (_shared/utente.ts), con le chiavi nuove.
-  "functions": { "cerca-prodotto": { "verify_jwt": false } },
+  "functions": { "cerca-prodotto": { "verify_jwt": false }, "elimina-account": { "verify_jwt": false } },
   "analytics": { "enabled": false }
 }

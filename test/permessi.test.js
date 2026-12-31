@@ -230,6 +230,13 @@ test('invito: solo il proprietario, codice lungo, si conserva solo la sua impron
   a.doesNotMatch(JSON.stringify(await x.righe('select * from privato.invito')), new RegExp(i.codice));
   for (let n = 0; n < 15; n++) await x.anna.rpc('crea_invito'); a.equal(await x.uno('select count(*)::int from privato.invito'), 10);
 });
+test('restano i 10 inviti ancora buoni più recenti: quelli usati non contano e si tengono fino a scadenza', async () => {
+  const x = await casa(), crea = async () => (await x.anna.rpc('crea_invito')).codice, vale = async c => (await x.carla.rpc('anteprima_invito', c)).esito;
+  const usa = () => x.p.query('update privato.invito set usato_il = now() where impronta = (select impronta from privato.invito where usato_il is null order by creato_il desc limit 1)');
+  const primo = await crea(); for (let n = 0; n < 12; n++) { await crea(); await usa(); }
+  for (let n = 0; n < 9; n++) await crea(); a.equal(await vale(primo), 'ok'); a.equal(await x.uno('select count(*)::int from privato.invito where usato_il is not null'), 12);
+  await crea(); a.equal(await vale(primo), 'scaduto'); a.equal(await x.uno('select count(*)::int from privato.invito where usato_il is null'), 10);
+});
 test('anteprima: mostra di chi è il frigo e se si possono portare i prodotti', async () => {
   const x = await casa(), { codice } = await x.anna.rpc('crea_invito'); await metti(x.carla); await metti(x.carla);
   a.deepEqual(await x.carla.rpc('anteprima_invito', codice), { esito: 'ok', frigorifero: 'Il mio frigo', proprietario: 'Anna', miei_prodotti: 2, porto_via: true });
@@ -243,6 +250,11 @@ test('un invito vale una volta e 24 ore', async () => {
   a.equal((await x.carla.rpc('accetta_invito', codice, true)).esito, 'ok'); a.equal((await x.dario.rpc('accetta_invito', codice, true)).esito, 'scaduto');
   const altro = (await x.anna.rpc('crea_invito')).codice; await x.p.query("update privato.invito set scade = now() - interval '1 second'");
   a.equal((await x.dario.rpc('accetta_invito', altro, true)).esito, 'scaduto');
+});
+test('chi riapre un invito che ha già usato sa di essere dentro; se poi esce, non vale più', async () => {
+  const x = await casa(), { codice } = await x.anna.rpc('crea_invito'); await x.carla.rpc('accetta_invito', codice, true);
+  for (const r of [await x.carla.rpc('anteprima_invito', codice), await x.carla.rpc('accetta_invito', codice, true)]) a.equal(r.esito, 'gia_membro');
+  await x.carla.rpc('esci_dal_frigorifero'); a.deepEqual(await x.carla.rpc('anteprima_invito', codice), { esito: 'scaduto' });
 });
 test('due ingressi contemporanei con lo stesso invito: uno solo', async () => {
   for (let giro = 0; giro < 5; giro++) {
@@ -294,9 +306,17 @@ test('da soli non si esce: i prodotti non spariscono per sbaglio', async () => {
 });
 test('rimuovere: solo il proprietario, non sé stesso; chi è tolto non legge più nulla e riceve un frigo vuoto', async () => {
   const x = await casa(); await entra(x.anna, x.dario); await metti(x.bruno);
-  for (const [chi, u] of [[x.bruno, x.dario], [x.bruno, x.anna], [x.carla, x.bruno], [x.anna, x.anna], [x.anna, x.carla]]) await a.rejects(chi.rpc('rimuovi_membro', u.id), { code: 'PT403' });
+  for (const [chi, u] of [[x.bruno, x.dario], [x.bruno, x.anna], [x.anna, x.anna]]) await a.rejects(chi.rpc('rimuovi_membro', u.id), { code: 'PT403' });
   await x.anna.rpc('rimuovi_membro', x.bruno.id); a.deepEqual(await nomi(x.bruno), []); a.deepEqual(await nomi(x.anna), ['Latte']);
   a.equal((await x.bruno.query('select * from public.profilo')).rowCount, 1); await metti(x.bruno, { nome: 'Mio' }); a.deepEqual(await nomi(x.anna), ['Latte']);
+});
+test('rimuovere chi non c\'è (più): stessa risposta che stia altrove o non esista; solo chi è proprietario la riceve', async () => {
+  const x = await casa();
+  for (const id of [x.carla.id, x.dario.id, uuid()]) a.deepEqual(await x.anna.rpc('rimuovi_membro', id), { esito: 'non_c_e' });
+  a.equal((await x.anna.query('select * from public.membro')).rowCount, 2); a.equal((await x.carla.query('select * from public.membro')).rowCount, 1);
+  for (const [chi, id] of [[x.bruno, uuid()], [x.anna, null]]) await a.rejects(chi.rpc('rimuovi_membro', id), { code: 'PT403', message: 'non_permesso' });
+  // Anna esce: ha un frigo nuovo, da sola, di cui è proprietaria. Bruno non è più nel suo.
+  await x.anna.rpc('esci_dal_frigorifero'); a.deepEqual(await x.anna.rpc('rimuovi_membro', x.bruno.id), { esito: 'non_c_e' }); a.equal(await x.frigoDi(x.bruno), x.f);
 });
 test('account eliminato: nel frigo condiviso i suoi prodotti restano, da solo sparisce tutto', async () => {
   const x = await casa(); const id = await metti(x.bruno); await x.bruno.rpc('registra_esito', uuid(), await metti(x.bruno), 'buttato', 1); await metti(x.carla);
@@ -419,9 +439,11 @@ test("chi ha modificato lo scrive il database; se il suo account sparisce, il pr
   a.equal(await chi(), null); await x.bruno.query("update public.articolo set nome = 'X' where id = $1", [id]); a.equal(await chi(), x.bruno.id);
   for (const q of [['update public.articolo set modificato_da = $1', [x.anna.id]], inserisci('articolo', { id: uuid(), ...ART, modificato_da: x.anna.id })]) await a.rejects(x.bruno.query(...q), NEGATO);
   await x.anna.rpc('registra_esito', uuid(), await metti(x.anna, { nome: 'Uova', quantita: 2 }), 'consumato', 1);
+  const versioni = () => x.righe('select nome, versione from public.articolo order by nome'), prima = await versioni();
   // Bruno elimina il suo account: la richiesta parte da lui.
   const c = await x.p.connect(); await c.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: x.bruno.id })]); await c.query('delete from auth.users where id = $1', [x.bruno.id]); await c.query("select set_config('request.jwt.claims', '', false)"); c.release();
   a.deepEqual(await x.righe('select nome, modificato_da from public.articolo order by nome'), [{ nome: 'Uova', modificato_da: x.anna.id }, { nome: 'X', modificato_da: null }]);
+  a.deepEqual(await versioni(), prima); // togliere il suo nome non è una modifica: nessun conflitto a chi ha la scheda aperta
 });
 test('sprechi: per mese, esito e categoria, solo del proprio frigo e al massimo 12 mesi', async () => {
   const x = await casa(), k = await categoria(x.anna, 'Pappa'), sprechi = async (u, n) => (await u.query('select mese, esito, categoria, quantita::int from public.sprechi($1) order by 1, 2, 3', [n])).rows;

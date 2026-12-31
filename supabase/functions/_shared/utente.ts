@@ -34,10 +34,10 @@ async function leggiCorpo(richiesta: Request): Promise<unknown> {
 
 /**
  * Ingresso comune delle funzioni: solo dal nostro sito, solo chi ha un account, solo un certo numero di volte al minuto.
- * "lavora" riceve il corpo e dà la risposta, oppure null se la richiesta non è valida.
+ * "lavora" riceve il corpo e chi chiama, e dà la risposta, oppure null se la richiesta non è valida.
  * Negli errori registrati non finiscono mai persone, codici o corpo delle richieste.
  */
-export async function conUtente(richiesta: Request, { db, origini }: Ambiente, massimoAlMinuto: number, lavora: (corpo: unknown) => Promise<object | null>): Promise<Response> {
+export async function conUtente(richiesta: Request, { db, origini }: Ambiente, massimoAlMinuto: number, lavora: (corpo: unknown, chi: { id: string; gettone: string }) => Promise<object | null>): Promise<Response> {
   const origine = richiesta.headers.get('Origin')
   if (origine === null || !origini.includes(origine)) return Response.json({ errore: 'sito' }, { status: 403 })
   const headers = { 'Access-Control-Allow-Origin': origine, Vary: 'Origin', 'Cache-Control': 'no-store' }
@@ -62,7 +62,7 @@ export async function conUtente(richiesta: Request, { db, origini }: Ambiente, m
     if (conto.error) throw new Error(conto.error.code)
     if (conto.data !== true) return rispondi(429, { errore: 'troppe' })
 
-    const risposta = await lavora(await leggiCorpo(richiesta))
+    const risposta = await lavora(await leggiCorpo(richiesta), { id: data.user.id, gettone })
     return risposta ? rispondi(200, risposta) : rispondi(400, { errore: 'richiesta' })
   } catch (errore) {
     console.error('funzione non riuscita:', errore instanceof Error ? `${errore.name} ${errore.message}` : 'motivo sconosciuto')

@@ -361,12 +361,32 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 > La pagina Profilo c'è già, con nome, email, categorie, sprechi, fonti e licenze, uscita (piano-restyling, G16). Restano le voci su frigo condiviso, dati e account.
 **File:** `src/dati/frigorifero.ts`, `src/schermate/profilo/*`, `src/schermate/accesso/Invito.tsx`, `supabase/functions/elimina-account/index.ts`
 **Produce:** percorso `#/invito/:codice`.
-- [ ] Profilo: nome, nome del frigo, persone, "Invita una persona" (link, QR, condividi), "Esci dal frigo", Sprechi, "Scarica i miei dati", cambio password, uscita, "Elimina account", fonti e licenze.
-- [ ] L'invito aperto senza account sopravvive all'iscrizione sullo stesso dispositivo.
-- [ ] `elimina-account` richiede un accesso con password fatto da meno di 5 minuti.
-- [ ] Prove con tre account in browser separati: invito, ingresso portando i prodotti e senza portarli, rimozione, passaggio del ruolo; invito scaduto o già usato con spiegazione; eliminazione dell'account e accesso rifiutato dopo.
+- [x] Profilo: nome, nome del frigo, persone, "Invita una persona" (link, QR, condividi), "Esci dal frigo", Sprechi, "Scarica i miei dati", cambio password, uscita, "Elimina account", fonti e licenze.
+- [x] L'invito aperto senza account sopravvive all'iscrizione sullo stesso dispositivo.
+- [x] `elimina-account` richiede un accesso con password fatto da meno di 5 minuti.
+- [x] Prove con tre account in browser separati: invito, ingresso portando i prodotti e senza portarli, rimozione, passaggio del ruolo; invito scaduto o già usato con spiegazione; eliminazione dell'account e accesso rifiutato dopo.
 
 > **Punto di controllo D.** Mostrare tutti i flussi con due account.
+
+#### Diario del compito 13 (2026-12-31)
+| Scelta | Perché |
+|---|---|
+| Entrando in un altro frigo la scelta di partenza è "Porta con me"; `p_porta = false` parte solo se si è toccato "Elimina" | nel dubbio non si elimina: se intanto gli altri escono dal vecchio frigo, i prodotti si salvano |
+| L'invito aperto senza account resta in `localStorage` per 24 ore e si cancella aprendolo o con "Esci" | la conferma dell'email si apre quasi sempre in un'altra scheda |
+| Un invito già usato risponde "Sei già in questo frigo" a chi c'è dentro, "non vale più" a tutti gli altri | chi riapre il link non deve pensare di aver sbagliato |
+| Al massimo 10 inviti **ancora buoni** per frigo: quelli usati non contano | altrimenti dieci ingressi facevano scadere un invito appena mandato |
+| Codice QR con `uqr` (MIT), scaricata solo aprendo "Invita una persona" | funziona senza servizi esterni: il link d'invito non esce dall'app |
+| Per cambiare password serve quella attuale; poi gli altri dispositivi escono | chi trova un telefono aperto non deve poter prendere l'account |
+| `elimina-account` guarda `amr` nel gettone: metodo `password`, meno di 5 minuti | rinnovare il gettone o entrare da un'email non basta |
+| `rimuovi_membro` risponde `non_c_e` se la persona non è in questo frigo | prima si leggeva "rimosso" anche quando non era vero. Non dice se quella persona esista altrove |
+| La versione di un prodotto cambia solo se cambia un suo dato | eliminare un account faceva comparire conflitti falsi agli altri |
+| Se da un'altra scheda entra un'altra persona, le schermate aperte ricominciano | una finestra "Esci dal frigo" della prima avrebbe agito per la seconda |
+
+**Per i compiti seguenti**
+- 14: con un frigo cambiato la copia offline va rifatta, come le letture (`cambiatoFrigo`).
+- 16: la pagina Privacy deve dire che i registri tecnici di Supabase conservano l'email per qualche tempo anche dopo l'eliminazione dell'account.
+- 16: provare su un iPhone vero "Condividi", il codice QR e "Scarica i miei dati".
+- Minori rimandati: "Link copiato." può restare dietro i pulsanti con il telefono in orizzontale; dopo "Rimuovi" ed "Esci dal frigo" il fuoco della tastiera si perde; due caselle "Mostra la password" con lo stesso nome; se l'account è eliminato ma la risposta si perde due volte, riprovando si legge "Password non corretta"; una condivisione che non risponde blocca "Copia il link"; la bozza di un prodotto sopravvive al cambio di frigo; chi viene rimosso trova un frigo vuoto senza spiegazione; nei movimenti resta l'identificativo, senza nome né email, di chi ha eliminato l'account.
 
 ---
 
@@ -414,6 +434,7 @@ Mai con `supabase config push`: manderebbe limiti larghi e chiavi di prova.
 - [ ] Indirizzo del sito `https://asjaantonucci.github.io/il-mio-frigo/`, con la barra finale: i modelli delle email ci attaccano `#/…`.
 - [ ] Modelli da `supabase/templates/`: conferma, recupero, avviso "password cambiata" (da accendere).
 - [ ] Servizio email proprio: quello di Supabase manda pochissimi messaggi all'ora.
+- [ ] Authentication → Audit Logs: spegnere "Write audit logs to the database" e svuotare `auth.audit_log_entries`. Altrimenti l'email di chi elimina l'account resta nel database.
 - [ ] Turnstile: chiave segreta in Supabase, chiave pubblica in `frontend/.env.production`. **Finché manca, nell'app vera non si può accedere.**
 - [ ] Turnstile e limiti valgono per tutto il progetto Supabase. La 3.1 non usa account, quindi non ne risente (controllato in `app/js/`).
 

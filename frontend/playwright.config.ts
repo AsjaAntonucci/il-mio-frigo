@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 const sito = (porta: number, modo: string) => ({
@@ -12,6 +14,9 @@ const EDGE = process.platform === 'win32' ? { channel: 'msedge' } : {}
  * Usa Edge già installato sul computer; altrove il Chromium di Playwright. Prova le versioni compilate, con la politica dei contenuti vera.
  * Tutto tranne "componenti" vuole Supabase locale acceso: npx supabase start, dalla radice del progetto.
  */
+// Firefox su Windows non salva dove il percorso è troppo lungo.
+const SCARICATI = join(tmpdir(), 'frigo-scaricati')
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -28,15 +33,16 @@ export default defineConfig({
     { name: 'spesa', testMatch: 'spesa.spec.ts', use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
     { name: 'ricette', testMatch: 'ricette.spec.ts', use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
     { name: 'profilo', testMatch: 'profilo.spec.ts', use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
+    { name: 'condivisione', testMatch: 'condivisione.spec.ts', use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
     { name: 'account', testMatch: 'account.spec.ts', use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
     { name: 'finale', testMatch: 'finale.spec.ts', use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
     // Le stesse prove negli altri motori: npx playwright install firefox webkit. La fotocamera finta c'è solo in Edge.
     ...(['firefox', 'webkit'] as const).flatMap((browserName) => [
-      { name: browserName, testMatch: ['finale', 'frigo', 'categorie', 'aggiungi', 'spesa', 'ricette', 'profilo', 'account'].map((f) => `${f}.spec.ts`), use: { browserName, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
+      { name: browserName, testMatch: ['finale', 'frigo', 'categorie', 'aggiungi', 'spesa', 'ricette', 'profilo', 'condivisione', 'account'].map((f) => `${f}.spec.ts`), use: { browserName, launchOptions: { downloadsPath: SCARICATI }, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
       { name: `${browserName}-componenti`, testMatch: ['componenti.spec.ts', 'scelta.spec.ts'], use: { browserName, baseURL: 'http://127.0.0.1:4180/il-mio-frigo/' } },
     ]),
     // Con --no-deps si misura da sola.
-    { name: 'velocita', testMatch: 'velocita.spec.ts', dependencies: ['componenti', 'frigo', 'categorie', 'aggiungi', 'scansione', 'spesa', 'ricette', 'profilo', 'account', 'finale', 'firefox', 'webkit', 'firefox-componenti', 'webkit-componenti'], use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
+    { name: 'velocita', testMatch: 'velocita.spec.ts', dependencies: ['componenti', 'frigo', 'categorie', 'aggiungi', 'scansione', 'spesa', 'ricette', 'profilo', 'condivisione', 'account', 'finale', 'firefox', 'webkit', 'firefox-componenti', 'webkit-componenti'], use: { ...EDGE, baseURL: 'http://127.0.0.1:4181/il-mio-frigo/' } },
   ],
   webServer: [sito(4180, 'campionario'), sito(4181, 'locale')],
 })

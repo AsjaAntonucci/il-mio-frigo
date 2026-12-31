@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Bottone } from '@/componenti/Bottone.tsx'
 import { CampoPassword } from '@/componenti/Campo.tsx'
 import { messaggioErrore } from '@/dati/errori.ts'
+import { dopoAccesso } from '@/dati/invito.ts'
 import { supabase } from '@/dati/supabase.ts'
 import { PASSWORD_MINIMA, schemaNuovaPassword } from '@/dominio/account.ts'
 import { Foglio, ModuloAccesso } from './ModuloAccesso.tsx'
@@ -12,6 +13,8 @@ import { Foglio, ModuloAccesso } from './ModuloAccesso.tsx'
 export function NuovaPassword() {
   const [parametri] = useSearchParams()
   const vai = useNavigate()
+  // Letto all'apertura: verificato il codice entra anche la scheda rimasta aperta, che apre l'invito e ne cancella il ricordo.
+  const [dove] = useState(() => dopoAccesso())
   const [scaduto, segnaScaduto] = useState(false)
   // Il codice vale una volta: se poi la password viene rifiutata, si riprova senza richiederne un altro.
   const [verificato, segnaVerificato] = useState(false)
@@ -33,7 +36,7 @@ export function NuovaPassword() {
     }
     // Chi conosceva la vecchia password non deve restare dentro.
     await supabase.auth.signOut({ scope: 'others' })
-    void vai('/', { replace: true })
+    void vai(dove, { replace: true })
   })
   if (scaduto || !token_hash) {
     return (

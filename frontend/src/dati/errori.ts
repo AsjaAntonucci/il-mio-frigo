@@ -19,6 +19,8 @@ const FRASI_DATI = {
   categorie: 'Hai già 200 categorie tue. Eliminane una da Profilo.',
   doppia: 'Hai già una categoria con questo nome.',
   tolta: "Qualcuno l'ha già eliminata.",
+  proprietario: 'Può farlo solo il proprietario del frigo.',
+  uscito: 'Questa persona non è più nel frigo.',
   server: 'Qualcosa non ha funzionato. Riprova tra poco.',
 } as const
 

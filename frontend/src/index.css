@@ -265,8 +265,8 @@
   }
   @media (height <= 32.5rem) and (width >= 37.5rem) { .finestra .barra { padding-block: 0.5rem; } .corpo { padding-block: 0.875rem; } }
 
-  /* Messaggio: sopra il menu e, se c'è, sopra la barra delle azioni. */
-  .messaggio { position: fixed; inset: auto 0.75rem calc(6rem + env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: 28.75rem; margin-inline: auto; pointer-events: none; }
+  /* Messaggio: sopra il menu e, se c'è, sopra la barra delle azioni. Davanti anche alla porta: chi è appena uscito lo deve leggere. */
+  .messaggio { position: fixed; inset: auto 0.75rem calc(6rem + env(safe-area-inset-bottom, 0px)); z-index: 50; max-width: 28.75rem; margin-inline: auto; pointer-events: none; }
   .messaggio > div { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.75rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-radius: var(--radius); background: var(--scelto); color: var(--scelto-foreground); pointer-events: auto; animation: arriva 0.22s var(--arrivo); }
   body:has([data-barra]) .messaggio { bottom: calc(11.5rem + env(safe-area-inset-bottom, 0px)); }
   @media (width >= 48rem) {

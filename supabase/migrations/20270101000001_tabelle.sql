@@ -111,9 +111,11 @@ create table privato.richieste (
 create function privato.nuova_versione() returns trigger
 language plpgsql set search_path = ''
 as $$ begin new.versione := old.versione + 1; return new; end $$;
-create trigger versione before update on public.articolo for each row execute function privato.nuova_versione();
+-- Versione e autore solo se cambia un dato del prodotto: quando si elimina un account il database toglie il suo nome
+-- da qui, e non è una modifica (chi ha la scheda aperta non deve ricevere un conflitto).
+create trigger versione before update of codice, nome, marca, descrizione, categoria, icona, formato, quantita, posto, scadenza, stimata
+  on public.articolo for each row execute function privato.nuova_versione();
 
--- Solo se cambia un dato del prodotto: quando si elimina un account il database toglie il suo nome da qui, e non è una modifica.
 create function privato.chi_modifica() returns trigger
 language plpgsql set search_path = ''
 as $$ begin new.modificato_da := auth.uid(); return new; end $$;

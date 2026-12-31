@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Bottone } from '@/componenti/Bottone.tsx'
 import { messaggioErrore } from '@/dati/errori.ts'
+import { dopoAccesso } from '@/dati/invito.ts'
 import { supabase } from '@/dati/supabase.ts'
 import { Foglio, ModuloAccesso } from './ModuloAccesso.tsx'
 
@@ -12,6 +13,8 @@ import { Foglio, ModuloAccesso } from './ModuloAccesso.tsx'
 export function Conferma() {
   const [parametri] = useSearchParams()
   const vai = useNavigate()
+  // Letto all'apertura: verificato il codice entra anche la scheda rimasta aperta, che apre l'invito e ne cancella il ricordo.
+  const [dove] = useState(() => dopoAccesso())
   const [inCorso, segnaInCorso] = useState(false)
   const [errore, segnaErrore] = useState<string>()
   const [scaduto, segnaScaduto] = useState(false)
@@ -22,7 +25,7 @@ export function Conferma() {
     segnaErrore(undefined)
     const { error } = await supabase.auth.verifyOtp({ token_hash: codice, type: 'email' })
     segnaInCorso(false)
-    if (!error) void vai('/', { replace: true })
+    if (!error) void vai(dove, { replace: true })
     else if (error.code === 'otp_expired') segnaScaduto(true)
     else segnaErrore(messaggioErrore(error))
   }

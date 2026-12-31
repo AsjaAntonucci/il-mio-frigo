@@ -7,9 +7,11 @@ import { ProviderMessaggio } from './componenti/Messaggio.tsx'
 import { Stato } from './componenti/Stato.tsx'
 import { ProviderCategorie } from './dati/categorie.tsx'
 import { richieste } from './dati/richieste.ts'
+import { dopoAccesso } from './dati/invito.ts'
 import { eraDentro, ProviderSessione, useSessione } from './dati/sessione.tsx'
 import { Accedi } from './schermate/accesso/Accedi.tsx'
 import { Conferma } from './schermate/accesso/Conferma.tsx'
+import { Invito } from './schermate/accesso/Invito.tsx'
 import { Iscriviti } from './schermate/accesso/Iscriviti.tsx'
 import { NuovaPassword } from './schermate/accesso/NuovaPassword.tsx'
 import { Foglio } from './schermate/accesso/ModuloAccesso.tsx'
@@ -19,7 +21,9 @@ import { Aggiungi } from './schermate/aggiungi/Aggiungi.tsx'
 import { Dettaglio } from './schermate/frigo/Dettaglio.tsx'
 import { Elenco } from './schermate/frigo/Elenco.tsx'
 import { Categorie } from './schermate/profilo/Categorie.tsx'
+import { Elimina } from './schermate/profilo/Elimina.tsx'
 import { Licenze } from './schermate/profilo/Licenze.tsx'
+import { Password } from './schermate/profilo/Password.tsx'
 import { Profilo } from './schermate/profilo/Profilo.tsx'
 import { Ricetta } from './schermate/ricette/Ricetta.tsx'
 import { Ricette } from './schermate/ricette/Ricette.tsx'
@@ -41,12 +45,15 @@ export function App() {
             {/* Dalle email: valgono anche se su questo dispositivo c'è già qualcuno. */}
             <Route path="/conferma" element={<Conferma />} />
             <Route path="/nuova-password" element={<NuovaPassword />} />
+            <Route path="/invito/:codice" element={<Invito />} />
           </Route>
           <Route element={<SoloDentro />}>
             <Route path="/" element={<Elenco />}><Route path="prodotto/:id/:azione?" element={<Dettaglio />} /></Route>
             <Route path="/aggiungi/:passo?/:codice?" element={<Aggiungi />} />
             <Route path="/profilo/categorie" element={<Categorie />} />
             <Route path="/profilo/licenze" element={<Licenze />} />
+            <Route path="/profilo/password" element={<Password />} />
+            <Route path="/profilo/elimina" element={<Elimina />} />
             <Route path="/ricette" element={<Ricette />} />
             <Route path="/ricette/:id" element={<Ricetta />} />
             <Route path="/spesa" element={<Spesa />} />
@@ -63,22 +70,23 @@ export function App() {
 const ATTESA = <Foglio titolo="Un momento"><p role="status">Apro il frigo.</p></Foglio>
 
 function SoloDentro() {
-  const { stato } = useSessione()
+  const { stato, utente } = useSessione()
   const { pathname, search } = useLocation()
   // Da Profilo si esce apposta: chi accede dopo, magari un'altra persona, comincia dal frigo.
-  if (stato === 'fuori') return <Navigate to="/accedi" replace state={pathname === '/profilo' ? null : { da: pathname + search }} />
+  if (stato === 'fuori') return <Navigate to="/accedi" replace state={pathname.startsWith('/profilo') ? null : { da: pathname + search }} />
   // Chi era già dentro non vede la porta nemmeno per un attimo.
   if (stato === 'attesa' && !eraDentro()) return <Porta>{ATTESA}</Porta>
-  return <Guscio>{stato === 'attesa' ? <><Intestazione titolo="Frigo" /><Stato tipo="caricamento" titolo="Apro il frigo" testo="Un momento." /></> : <Outlet />}</Guscio>
+  // La chiave chiude tutto se da un'altra scheda entra un'altra persona: una domanda o una bozza della prima non devono agire per lei.
+  return <Guscio>{stato === 'attesa' ? <><Intestazione titolo="Frigo" /><Stato tipo="caricamento" titolo="Apro il frigo" testo="Un momento." /></> : <Fragment key={utente?.id}><Outlet /></Fragment>}</Guscio>
 }
 
 /**
- * Dopo l'accesso si torna alla pagina che si voleva aprire.
+ * Dopo l'accesso si torna alla pagina che si voleva aprire, o all'invito aperto prima di entrare.
  * La chiave fa ricominciare la schermata: "Torna ad Accedi" funziona anche se si è già lì, con il messaggio sulla posta.
  */
 function SoloFuori() {
   const { stato } = useSessione()
   const { key, state } = useLocation() as { key: string; state: { da?: unknown } | null }
   if (stato === 'attesa') return ATTESA
-  return stato === 'dentro' ? <Navigate to={typeof state?.da === 'string' ? state.da : '/'} replace /> : <Fragment key={key}><Outlet /></Fragment>
+  return stato === 'dentro' ? <Navigate to={dopoAccesso(state?.da)} replace /> : <Fragment key={key}><Outlet /></Fragment>
 }
