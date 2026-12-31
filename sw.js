@@ -1,4 +1,4 @@
-const VERSIONE = "7c5fdcd72c", DA_CONSERVARE = ["./","assets/atkinson-C_xdwKcO.woff2","assets/bricolage-C2m4YLzX.woff2","assets/componi-ptHPMnu9.js","assets/dist-DnQ7wd7H.js","assets/index--l76QF4Z.js","assets/index-BF9R-tny.css","assets/lettura-QbHua8Hx.js","avvio.js","img/icona-180.png","img/icona-192.png","img/icona-512.png","manifest.webmanifest"];
+const VERSIONE = "23259d9fa0", DA_CONSERVARE = ["./","assets/atkinson-C_xdwKcO.woff2","assets/bricolage-C2m4YLzX.woff2","assets/componi-BNUxTxQZ.js","assets/dist-DnQ7wd7H.js","assets/index-C0KF2Cb3.js","assets/index-DME2OP_u.css","assets/lettura-QbHua8Hx.js","avvio.js","img/icona-180.png","img/icona-192.png","img/icona-512.png","manifest.webmanifest"];
 const NOSTRE = "casa4-", MIA = NOSTRE + VERSIONE;
 const RADICE = new URL("./", self.location.href);
 async function installa() {
