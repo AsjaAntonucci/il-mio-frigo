@@ -3,10 +3,11 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeAll, expect, test } from 'vitest'
 import { leggiSprechi } from '@/dati/sprechi.ts'
 import { supabase } from '@/dati/supabase.ts'
+import { oggi } from '@/dominio/date.ts'
 import { ANTI_BOT, creaAccount, dispositivo, metti, riga } from './locale.ts'
 
 let altro: SupabaseClient
-const OGGI = new Date().toISOString().slice(0, 10)
+const OGGI = oggi()
 beforeAll(async () => {
   const anna = await creaAccount()
   altro = (await dispositivo(anna)).db

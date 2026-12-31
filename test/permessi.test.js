@@ -54,7 +54,7 @@ async function archivio() {
     return come(id);
   };
   const frigoDi = u => uno('select frigorifero from public.membro where utente = $1', [u.id]);
-  return { p, righe, uno, come, persona, frigoDi, visitatore: come(null) };
+  return { nome, p, righe, uno, come, persona, frigoDi, visitatore: come(null) };
 }
 const NEGATO = { code: '42501' }; // sia permesso mancante sia riga rifiutata dalle regole
 const ART = { nome: 'Latte', marca: 'Granarolo', descrizione: '', categoria: 'latte', formato: '1 l', quantita: 1, posto: 'frigo', scadenza: '2027-01-05', stimata: false };
@@ -203,7 +203,7 @@ const nomi = async u => (await u.query('select nome from public.articolo order b
 test('funzioni raggiungibili: solo quelle previste, sempre con percorso di ricerca vuoto', async () => {
   const x = await archivio(), puo = r => x.righe("select proname as f from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege($1, oid, 'execute') order by 1", [r]).then(l => l.map(y => y.f));
   a.deepEqual(await puo('anon'), FUNZIONI_31);
-  a.deepEqual(await puo('authenticated'), ['accetta_invito', 'annulla_esito', 'anteprima_invito', 'crea_invito', 'elimina_categoria', 'esci_dal_frigorifero', 'miei_dati', 'registra_esito', 'rimuovi_membro', 'sprechi']);
+  a.deepEqual(await puo('authenticated'), ['accetta_invito', 'annulla_esito', 'anteprima_invito', 'copia_31', 'crea_invito', 'elimina_categoria', 'esci_dal_frigorifero', 'miei_dati', 'registra_esito', 'rimuovi_membro', 'sprechi']);
   a.deepEqual(await x.righe("select oid::regprocedure::text as f from pg_proc where pronamespace in ('public'::regnamespace, 'privato'::regnamespace) and prosecdef and not coalesce(proconfig::text like '%search_path=%', false)"), []);
 });
 test("la conferma dell'email crea profilo e frigo; prima non c'è niente", async () => {
@@ -445,12 +445,24 @@ test("chi ha modificato lo scrive il database; se il suo account sparisce, il pr
   a.deepEqual(await x.righe('select nome, modificato_da from public.articolo order by nome'), [{ nome: 'Uova', modificato_da: x.anna.id }, { nome: 'X', modificato_da: null }]);
   a.deepEqual(await versioni(), prima); // togliere il suo nome non è una modifica: nessun conflitto a chi ha la scheda aperta
 });
+test('il giorno è quello italiano, non quello dell\'orologio del server', async () => {
+  // A ogni ora almeno uno di questi due fusi ha una data diversa dall'Italia: è ciò che succede al server, in UTC, dopo la nostra mezzanotte.
+  for (const fuso of ['Etc/GMT+12', 'Etc/GMT-14']) {
+    const x = await archivio(); await radice.query(`alter database ${x.nome} set timezone to '${fuso}'`);
+    const anna = await x.persona('Anna'), f = await x.frigoDi(anna), oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+    a.equal(await x.uno('show timezone'), fuso);
+    await anna.rpc('registra_esito', uuid(), await metti(anna), 'consumato', 1);
+    a.equal(await x.uno('select quando::text from public.movimento'), oggi, fuso);
+    await x.p.query(...inserisci('movimento', { id: uuid(), frigorifero: f, esito: 'buttato', quantita: 1, articolo: '{}', quando: new Date(Date.parse(oggi.slice(0, 7) + '-01') - 864e5).toISOString().slice(0, 10) }));
+    a.deepEqual((await anna.query('select mese from public.sprechi(1)')).rows, [{ mese: oggi.slice(0, 7) }], fuso);
+  }
+});
 test('sprechi: per mese, esito e categoria, solo del proprio frigo e al massimo 12 mesi', async () => {
   const x = await casa(), k = await categoria(x.anna, 'Pappa'), sprechi = async (u, n) => (await u.query('select mese, esito, categoria, quantita::int from public.sprechi($1) order by 1, 2, 3', [n])).rows;
   const dai = async (u, x2, e, q) => u.rpc('registra_esito', uuid(), await metti(u, { quantita: 9, ...x2 }), e, q);
   await dai(x.anna, {}, 'buttato', 2); await dai(x.bruno, {}, 'buttato', 3); await dai(x.anna, { categoria: k }, 'consumato', 1); await dai(x.carla, {}, 'buttato', 9);
-  const mese = await x.uno("select to_char(current_date, 'YYYY-MM')");
-  const vecchio = (n, q) => x.p.query("insert into public.movimento (id, frigorifero, esito, quantita, quando, articolo) values (gen_random_uuid(), $1, 'buttato', $3, date_trunc('month', current_date) - make_interval(months => $2), '{\"categoria\":\"uova\"}')", [x.f, n, q]);
+  const mese = await x.uno("select to_char(now() at time zone 'Europe/Rome', 'YYYY-MM')");
+  const vecchio = (n, q) => x.p.query("insert into public.movimento (id, frigorifero, esito, quantita, quando, articolo) values (gen_random_uuid(), $1, 'buttato', $3, date_trunc('month', now() at time zone 'Europe/Rome') - make_interval(months => $2), '{\"categoria\":\"uova\"}')", [x.f, n, q]);
   await vecchio(1, 4); await vecchio(11, 5); await vecchio(12, 6);
   a.deepEqual(await sprechi(x.anna, 1), [{ mese, esito: 'buttato', categoria: 'latte', quantita: 5 }, { mese, esito: 'consumato', categoria: k, quantita: 1 }]);
   a.deepEqual((await sprechi(x.bruno, 2)).map(r => r.quantita), [4, 5, 1]); for (const n of [12, 500]) a.equal((await sprechi(x.anna, n)).length, 4); for (const n of [0, -3, null]) a.equal((await sprechi(x.anna, n)).length, 2);
@@ -469,5 +481,55 @@ test('ingressi, uscite, rimozioni e consumi mescolati: ognuno resta in un solo f
   a.equal(await x.uno('select count(*)::int from public.membro'), 4);
   a.deepEqual(await x.righe("select f.id from public.frigorifero f where (select count(*) from public.membro m where m.frigorifero = f.id and ruolo = 'proprietario') <> 1"), []);
   a.equal(await x.uno("select (select coalesce(sum(quantita), 0) from public.articolo) + (select coalesce(sum(quantita), 0) from public.movimento)")*1, 36);
+});
+
+// ---------------------------------------------------------------- Copia dalla 3.1
+const V_ART = { id: 'a1', codice: null, nome: 'Latte', marca: 'Granarolo', categoria: 'latte', quantita: 2, posto: 'frigo', scadenza: '2027-01-05', stimata: true, aggiunto: '2026-12-20' };
+const V_SPESA = { id: 's1', nome: 'Pane', categoria: 'pane', comprata: false }, V_MOV = { id: 'm1', nome: 'Uova', categoria: 'uova', esito: 'buttato', quando: '2026-12-21' };
+const copia = (u, articoli = [], spesa = [], movimenti = []) => u.rpc('copia_31', JSON.stringify(articoli), JSON.stringify(spesa), JSON.stringify(movimenti));
+const conta = async (u, t) => (await u.query('select * from public.' + t)).rowCount;
+
+test('copia dalla 3.1: arrivano prodotti, spesa e movimenti, nel proprio frigo e a proprio nome', async () => {
+  const x = await casa(); a.deepEqual(await copia(x.bruno, [V_ART], [V_SPESA], [V_MOV]), { prodotti: 1, spesa: 1, movimenti: 1 });
+  const [p] = (await x.anna.query("select nome, marca, quantita, posto, scadenza::text, stimata, versione, creato_da, creato_il::date::text as il from public.articolo")).rows;
+  a.deepEqual(p, { nome: 'Latte', marca: 'Granarolo', quantita: 2, posto: 'frigo', scadenza: '2027-01-05', stimata: true, versione: 1, creato_da: x.bruno.id, il: '2026-12-20' });
+  const [m] = (await x.anna.query("select esito, quantita, quando::text, articolo->>'categoria' as categoria, creato_da from public.movimento")).rows;
+  a.deepEqual(m, { esito: 'buttato', quantita: 1, quando: '2026-12-21', categoria: 'uova', creato_da: x.bruno.id });
+  a.equal(await conta(x.carla, 'articolo'), 0); await a.rejects(copia(x.visitatore, [V_ART]), NEGATO);
+});
+test('ripetere la copia non crea doppioni e non fa tornare ciò che intanto si è consumato o tolto', async () => {
+  const x = await casa(), nuovo = { ...V_ART, id: 'a2', nome: 'Burro' }; await copia(x.anna, [V_ART], [V_SPESA], [V_MOV]);
+  a.deepEqual(await copia(x.anna, [V_ART], [V_SPESA], [V_MOV]), { prodotti: 0, spesa: 0, movimenti: 0 });
+  await x.anna.rpc('registra_esito', uuid(), (await x.anna.query('select id from public.articolo')).rows[0].id, 'consumato', 2); await x.anna.query("delete from public.spesa where nome = 'Pane'");
+  a.deepEqual(await copia(x.bruno, [V_ART, nuovo], [V_SPESA], [V_MOV]), { prodotti: 1, spesa: 0, movimenti: 0 }); a.deepEqual(await nomi(x.anna), ['Burro']);
+});
+test('due copie insieme: ogni prodotto una volta', async () => {
+  const x = await casa(), tanti = Array.from({ length: 50 }, (_, i) => ({ ...V_ART, id: 'p' + i }));
+  const r = await Promise.all([copia(x.anna, tanti), copia(x.bruno, tanti)]); a.equal(r[0].prodotti + r[1].prodotti, 50); a.equal(await conta(x.anna, 'articolo'), 50);
+});
+test('la voce che nella lista c\'è già non si ripete; se era presa, quella da prendere arriva', async () => {
+  const x = await casa(); await x.anna.query(...inserisci('spesa', { id: uuid(), nome: 'PANE' })); await x.anna.query(...inserisci('spesa', { id: uuid(), nome: 'Mele', comprata: true }));
+  a.equal((await copia(x.anna, [], [V_SPESA, { ...V_SPESA, id: 's2', nome: 'mele' }, { ...V_SPESA, id: 's3', nome: 'Sale' }])).spesa, 2);
+  a.deepEqual((await x.anna.query("select nome from public.spesa where not comprata and nome <> 'PANE' order by creata_il desc")).rows.map(r => r.nome), ['mele', 'Sale']); // resta l'ordine di chi copia
+});
+test('copia dalla 3.1: oltre il tetto o con un dato non valido non cambia niente', async () => {
+  const x = await casa(), tanti = (n, v) => Array.from({ length: n }, (_, i) => ({ ...v, id: 'p' + i, nome: 'P' + i }));
+  await a.rejects(copia(x.anna, tanti(1001, V_ART), [V_SPESA]), { code: 'PT409' }); await a.rejects(copia(x.anna, [V_ART], tanti(301, V_SPESA)), { code: 'PT409' });
+  for (const brutto of [{ nome: '' }, { posto: 'cantina' }, { quantita: 0 }, { scadenza: null }, { scadenza: 'domani' }, { id: null }, { id: 'x'.repeat(41) }]) await a.rejects(copia(x.anna, [V_ART, { ...V_ART, id: 'b', ...brutto }]), undefined, JSON.stringify(brutto));
+  for (const brutto of [{ nome: null }, { nome: 'x'.repeat(121) }, { nome: 'a\nb' }, { categoria: '<b>' }, { esito: 'perso' }, { quando: '2999-01-01' }, { quando: null }]) await a.rejects(copia(x.anna, [V_ART], [], [{ ...V_MOV, ...brutto }]), undefined, JSON.stringify(brutto));
+  await a.rejects(x.anna.rpc('copia_31', '{}', '[]', '[]'), { code: 'PT400' }); await a.rejects(x.anna.rpc('copia_31', null, '[]', '[]'), { code: 'PT400' });
+  for (const t of ['articolo', 'spesa', 'movimento']) a.equal(await conta(x.anna, t), 0, t);
+  a.equal((await copia(x.anna, tanti(500, V_ART), tanti(300, V_SPESA), tanti(2000, V_MOV))).prodotti, 500);
+});
+test('due telefoni che con la 3.1 dividevano il frigo copiano entrambi e poi si uniscono: niente doppioni', async () => {
+  const x = await casa(), solo = { ...V_ART, id: 'a9', nome: 'Miele' }; await copia(x.anna, [V_ART], [V_SPESA], [V_MOV]);
+  await copia(x.carla, [V_ART, solo], [V_SPESA], [V_MOV]); await metti(x.carla, { nome: 'Uova' });
+  a.equal((await entra(x.anna, x.carla)).esito, 'ok'); a.deepEqual(await nomi(x.anna), ['Latte', 'Miele', 'Uova']); a.equal(await conta(x.anna, 'spesa'), 1); a.equal(await conta(x.anna, 'movimento'), 1);
+  a.deepEqual(await copia(x.carla, [V_ART, solo], [V_SPESA], [V_MOV]), { prodotti: 0, spesa: 0, movimenti: 0 });
+});
+test('con la copia restano gli ultimi 5000 movimenti, e nessuno può riempire il database copiando e togliendo', async () => {
+  const x = await casa(), molti = (n, da) => Array.from({ length: n }, (_, i) => ({ ...V_MOV, id: 'm' + (da + i) }));
+  await copia(x.anna, [], [], molti(5000, 0)); await copia(x.anna, [], [], molti(100, 5000)); a.equal(await conta(x.anna, 'movimento'), 5000);
+  await a.rejects(copia(x.anna, [], [], molti(5000, 6000)), { code: 'PT409' });
 });
 });

@@ -168,7 +168,7 @@ test("se l'aggiornamento non riesce l'elenco resta, con l'ora dell'ultimo riusci
   await expect(stato(page)).toHaveText('6 prodotti, 1 scaduto')
   await context.route(`${SUPABASE}/rest/**`, (r) => r.abort())
   await page.clock.runFor(70_000)
-  await expect(page.getByRole('main').getByRole('status')).toHaveText(/^Aggiornato alle \d\d:\d\d\. Non riesco a collegarmi\.$/)
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(/^Aggiornato (ieri )?alle \d\d:\d\d\. Non riesco a collegarmi\.$/)
   expect(await nomi(page)).toHaveLength(6)
   await context.unroute(`${SUPABASE}/rest/**`)
   await page.clock.runFor(61_000)

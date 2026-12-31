@@ -15,6 +15,7 @@ const FRASI_DATI = {
   rete: 'Non riesco a collegarmi. Controlla la rete e riprova.',
   pieno: 'Il frigo è pieno: al massimo 1000 prodotti.',
   lista: 'La lista è piena: al massimo 300 voci.',
+  insieme: 'Insieme sarebbero troppi: al massimo 1000 prodotti e 300 voci di spesa. Togli qualcosa dal frigo e riprova.',
   sparito: "Qualcuno l'ha già tolto dal frigo.",
   categorie: 'Hai già 200 categorie tue. Eliminane una da Profilo.',
   doppia: 'Hai già una categoria con questo nome.',

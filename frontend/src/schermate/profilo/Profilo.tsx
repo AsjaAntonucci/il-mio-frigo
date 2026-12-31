@@ -8,6 +8,7 @@ import { Intestazione } from '@/componenti/Intestazione.tsx'
 import { useMessaggio } from '@/componenti/Messaggio.tsx'
 import { Comando, Elenco, RigaPersona, Voce } from '@/componenti/RigaProdotto.tsx'
 import { useCatalogo } from '@/dati/catalogo.ts'
+import { dati31 } from '@/dati/copia31.ts'
 import { messaggioErrore } from '@/dati/errori.ts'
 import { leggiMieiDati, PERSONE_MASSIME, rinominaPersona, useFrigorifero } from '@/dati/frigorifero.ts'
 import { useSenzaRete } from '@/dati/rete.ts'
@@ -15,6 +16,7 @@ import { esci, useSessione } from '@/dati/sessione.tsx'
 import { useSprechi } from '@/dati/sprechi.ts'
 import { riassumiSprechi } from '@/dominio/sprechi.ts'
 import { useOggi } from '@/lib/useOggi.ts'
+import { prodottiESpesa } from '../accesso/Importa.tsx'
 import { IlTuoFrigo, QUANDO_TORNA, TITOLO_FINESTRA } from './Frigorifero.tsx'
 import { Invita } from './Invita.tsx'
 import { Nome } from './Nome.tsx'
@@ -79,6 +81,7 @@ function Account({ avviso }: { avviso: string }) {
   const oggi = useOggi(), avvisa = useMessaggio(), senzaRete = useSenzaRete()
   const [errore, segnaErrore] = useState<string>()
   const scaricando = useRef(false)
+  const [vecchi] = useState(dati31)
   const esciOvunque = async () => {
     segnaErrore(undefined)
     const e = await esci('ovunque')
@@ -109,6 +112,7 @@ function Account({ avviso }: { avviso: string }) {
       <div className="grid grid-cols-1 gap-3">
         <Elenco>
           <Voce a="/profilo/password" titolo="Cambia password" />
+          {vecchi && <Voce a="/importa" titolo="Copia i prodotti della 3.1" sotto={`${prodottiESpesa(vecchi.articoli.length, vecchi.spesa.length) || 'Consumi e sprechi'} su questo dispositivo`} />}
           <Comando titolo="Scarica i miei dati" sotto="Prodotti, spesa, consumi e sprechi" onApri={() => { void scarica() }} />
           <Voce a="/profilo/licenze" titolo="Fonti e licenze" />
           <Voce a="/profilo/elimina" titolo="Elimina account" />

@@ -423,13 +423,18 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 - Minori rimandati: chi apre `/v3/` dopo la 4.0 riceve la versione seguente senza dover toccare "Aggiorna" (la pagina aperta non si ricarica); i ripiani si spostano quando compare la riga "Senza rete"; se il pulsante che ha il fuoco si spegne, il fuoco della tastiera si perde.
 
 ### Compito 15: dati della 3.1 e `/v3/`
-**File:** `src/dominio/importa31.ts`, `src/schermate/accesso/Importa.tsx`, `public/avvio.js`, `tools/pubblica4.sh`
-**Produce:** `leggi31(testo: string|null): Dati31|null`, `converti31(d: Dati31, frigorifero: string): Promise<{articoli, spesa, movimenti, scartati: number}>`.
-- [ ] Identificativi ricavati da frigorifero e id della 3.1: ripetere la copia non crea doppioni. `frigo-v1` si legge soltanto.
+**File:** `src/dominio/importa31.ts`, `src/dati/copia31.ts`, `src/schermate/accesso/Importa.tsx`, `supabase/migrations/20270101000005_copia31.sql`, `public/avvio.js`, `tools/pubblica4.sh`
+**Produce:** `leggi31(salvato: string|null, oggi: DataIso): Dati31|null`, `copia31(d: Dati31): Promise<{prodotti, spesa, movimenti}>`, funzione del database `copia_31`.
+- [x] La copia la fa il database, tutta o niente. `privato.copiato31` ricorda i numeri della 3.1: ripetere non crea doppioni e non fa tornare ciò che si è già consumato. `frigo-v1` si legge soltanto. (2026-12-31)
+- [x] Due telefoni collegati nella 3.1 che poi dividono il frigo nella 4.0: `accetta_invito` toglie i doppioni. (2026-12-31)
+- [x] La domanda compare una volta per dispositivo; poi la copia si fa da Profilo, "Copia i prodotti della 3.1". (2026-12-31)
+- [x] Migrazioni 5 e 6 applicate al progetto vero (2027-01-01): da qui in poi non si modificano. Per tornare indietro dalla 5: `drop function public.copia_31(jsonb, jsonb, jsonb);`, rimettere `accetta_invito` com'è nella migrazione 2 (con `create or replace`), poi `drop table privato.copiato31;`. I prodotti già copiati restano. Dalla 6: `alter table public.movimento alter column quando set default current_date;` e `sprechi` com'è nella migrazione 4.
+- [x] Migrazione 6: consumi e sprechi vanno nel giorno italiano. Il server usa l'ora di Greenwich, e dopo mezzanotte li segnava il giorno prima. (2027-01-01)
+- Su Windows `test:permessi` e `test:archivio` girano in Docker, che va acceso prima: avviare PostgreSQL direttamente ha mandato il PC in schermo blu tre volte (30 e 31 dicembre 2026).
 - [x] `avvio.js`: `#unisci=…` → `v3/#unisci=…`; browser sotto i minimi → pagina di spiegazione con link a `v3/`. (2026-12-31)
 - [x] `pubblica4.sh <cartella>`: build della 4.0 nella radice, `app/` in `v3/`. `frigo.apk` sta solo nella radice, dove portano già i link della 3.1. Lo esegue `sito.yml` a ogni push su `main` (2026-12-31).
 - **Anticipato su richiesta dell'utente:** la 4.0 va all'indirizzo principale prima dell'archivio nuovo. Finché `VITE_ACCOUNT` non è `si` la pagina di accesso lo dice e rimanda alla 3.1. Dal compito 14 si apre anche senza rete.
-- [ ] Prove: dati veri di esempio della 3.0 e della 3.1, dati rovinati, 500 prodotti, copia ripetuta; **telefono con la 3.1 installata**: aggiornamento, dati presenti, copia riuscita, `/v3/` ancora funzionante anche senza rete; link creato dal tablet che arriva a `/v3/` e si collega (archivio locale).
+- [x] Prove: dati di esempio della 3.0 e della 3.1, dati rovinati, 500 prodotti, copia ripetuta; **telefono con la 3.1 installata**: aggiornamento, dati presenti, copia riuscita, `/v3/` ancora funzionante anche senza rete; link creato dal tablet che arriva a `/v3/` e si collega (archivio locale).
 
 ### Compito 16: verifica finale e pubblicazione
 **File:** `src/schermate/profilo/Privacy.tsx`, `.github/workflows/{prove,salute}.yml`, `tools/copia-database.sh`, `README.md`, `CHANGELOG.md`, `docs/piano-modifiche.md`
@@ -440,7 +445,7 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 - [ ] Versione 4.0.0 e voce nel `CHANGELOG`.
 
 > **Punto di controllo E.** Mostrare tutto. **Solo dopo il tuo ok**, in quest'ordine:
-> 1. copia del database vero e applicazione delle tre migrazioni;
+> 1. copia del database vero e applicazione delle migrazioni (fatto: tutte e sei);
 > 2. impostazioni di accesso in Supabase, a mano dall'elenco qui sotto. Le chiavi segrete le inserisci tu;
 > 3. pubblicazione delle due funzioni;
 > 4. commit, push, tag `v4.0.0`, sito;

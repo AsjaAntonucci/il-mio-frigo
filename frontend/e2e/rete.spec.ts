@@ -26,7 +26,7 @@ async function conRete(page: Page, context: BrowserContext) {
   await page.evaluate(() => { sessionStorage.removeItem('senza'); window.dispatchEvent(new Event('online')) })
 }
 const MOTIVO = 'Senza rete puoi solo guardare.'
-const avviso = (page: Page) => page.getByRole('main').getByText(/^Senza rete puoi solo guardare\. Aggiornato alle \d\d:\d\d\.$/)
+const avviso = (page: Page) => page.getByRole('main').getByText(/^Senza rete puoi solo guardare\. Aggiornato (ieri )?alle \d\d:\d\d\.$/)
 const latte = (page: Page) => page.getByRole('button', { name: /Latte intero/ })
 const spento = (page: Page, nome: string) => expect(page.getByRole('button', { name: nome, exact: true })).toBeDisabled()
 /** Le letture sono arrivate, quindi copiate: frigo e spesa. */
@@ -125,7 +125,7 @@ test('si riapre e la rete è lenta: si vede subito la copia, poi le novità', as
   await context.route(`${SUPABASE}/rest/**`, async (r) => { await new Promise((f) => setTimeout(f, 4_000)); await r.continue() })
   await page.reload()
   await expect(latte(page)).toBeVisible({ timeout: 2_000 })
-  await expect(page.getByText(/^Aggiornato alle \d\d:\d\d\. Cerco le novità\.$/)).toBeVisible()
+  await expect(page.getByText(/^Aggiornato (ieri )?alle \d\d:\d\d\. Cerco le novità\.$/)).toBeVisible()
   await expect(page.getByRole('button', { name: /Ricotta/ })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText(/Cerco le novità/)).toHaveCount(0)
 })

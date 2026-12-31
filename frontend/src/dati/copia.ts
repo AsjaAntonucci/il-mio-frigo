@@ -9,6 +9,8 @@ export const CHIAVE_INVITO = `${PREFISSO}invito`
 export const CHIAVE_AVVISI = `${PREFISSO}avvisi`
 /** Di chi sono i dati copiati su questo dispositivo. */
 export const CHIAVE_UTENTE = `${PREFISSO}utente`
+/** Su questo dispositivo si è già chiesto se copiare i dati della 3.1. Non dice di chi: resta anche all'uscita, o si chiederebbe a ogni accesso. */
+export const CHIAVE_CHIESTO_31 = `${PREFISSO}chiesto31`
 const COPIA = `${PREFISSO}copia.`
 
 /**
@@ -44,7 +46,7 @@ export function cancellaCopiaLocale(salvo?: string) {
   const tieni = salvo !== undefined && bozzaDi() === salvo
   for (const archivio of [localStorage, sessionStorage]) {
     for (const chiave of Object.keys(archivio)) {
-      if (chiave.startsWith(PREFISSO) && !chiave.startsWith(CHIAVE_SESSIONE) && !(tieni && chiave === CHIAVE_BOZZA) && !(salvo !== undefined && chiave === CHIAVE_INVITO)) archivio.removeItem(chiave)
+      if (chiave.startsWith(PREFISSO) && !chiave.startsWith(CHIAVE_SESSIONE) && chiave !== CHIAVE_CHIESTO_31 && !(tieni && chiave === CHIAVE_BOZZA) && !(salvo !== undefined && chiave === CHIAVE_INVITO)) archivio.removeItem(chiave)
     }
   }
 }

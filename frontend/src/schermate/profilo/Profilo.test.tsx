@@ -27,6 +27,7 @@ vi.mock('@/dati/frigorifero.ts', () => ({
   linkInvito: (codice: string) => `https://prova.test/#/invito/${codice}`,
 }))
 vi.mock('@/dati/sessione.tsx', () => ({ useSessione: () => ({ stato: 'dentro', utente: { id: 'a', email: 'anna@prova.test', nome: 'Anna' } }), esci: rete.esci }))
+vi.mock('@/dati/supabase.ts', () => ({ supabase: {} }))
 vi.mock('@/dati/sprechi.ts', () => ({ useSprechi: () => ({ ...rete.sprechi, riprova: () => {} }) }))
 
 const persona = (id: string, nome: string, altro: Partial<PersonaDelFrigo> = {}): PersonaDelFrigo => ({ id, nome, proprietario: false, io: false, ...altro })
@@ -37,6 +38,7 @@ const ospite = () => casa([persona('b', 'Bruno', { proprietario: true }), person
 
 let richieste = new QueryClient()
 beforeEach(() => {
+  localStorage.clear()
   onlineManager.setOnline(true)
   richieste = new QueryClient()
   for (const f of Object.values(rete)) if (vi.isMockFunction(f)) f.mockReset()
@@ -341,4 +343,15 @@ test('"Esci" senza rete: prima lo chiede, perché poi non si rientra', async () 
   await user.click(bottone('Esci'))
   await user.click(finestra().getByRole('button', { name: 'Esci' }))
   expect(rete.esci).toHaveBeenCalledExactlyOnceWith('qui')
+})
+
+test('la copia dalla 3.1 si trova solo se questo dispositivo ha i suoi dati', () => {
+  const { unmount } = mostra()
+  expect(screen.queryByRole('link', { name: /3\.1/ })).toBeNull()
+  unmount()
+  localStorage.setItem('frigo-v1', JSON.stringify({ items: [{ id: 'p', name: 'Latte', exp: '2099-01-01' }], shop: [{ id: 's', name: 'Pane' }, { id: 't', name: 'Sale' }] }))
+  mostra()
+  const voce = screen.getByRole('link', { name: /Copia i prodotti della 3\.1/ })
+  expect(voce.textContent).toContain('1 prodotto e 2 voci di spesa su questo dispositivo')
+  expect(voce.getAttribute('href')).toBe('/importa')
 })

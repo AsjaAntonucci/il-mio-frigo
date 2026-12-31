@@ -10,6 +10,7 @@ import { dopoAccesso } from './dati/invito.ts'
 import { ProviderSessione, useSessione } from './dati/sessione.tsx'
 import { Accedi } from './schermate/accesso/Accedi.tsx'
 import { Conferma } from './schermate/accesso/Conferma.tsx'
+import { Importa, PrimaCopia } from './schermate/accesso/Importa.tsx'
 import { Invito } from './schermate/accesso/Invito.tsx'
 import { Iscriviti } from './schermate/accesso/Iscriviti.tsx'
 import { NuovaPassword } from './schermate/accesso/NuovaPassword.tsx'
@@ -45,9 +46,10 @@ export function App() {
             <Route path="/conferma" element={<Conferma />} />
             <Route path="/nuova-password" element={<NuovaPassword />} />
             <Route path="/invito/:codice" element={<Invito />} />
+            <Route path="/importa" element={<Importa />} />
           </Route>
           <Route element={<SoloDentro />}>
-            <Route path="/" element={<Elenco />}><Route path="prodotto/:id/:azione?" element={<Dettaglio />} /></Route>
+            <Route path="/" element={<PrimaCopia><Elenco /></PrimaCopia>}><Route path="prodotto/:id/:azione?" element={<Dettaglio />} /></Route>
             <Route path="/aggiungi/:passo?/:codice?" element={<Aggiungi />} />
             <Route path="/profilo/categorie" element={<Categorie />} />
             <Route path="/profilo/licenze" element={<Licenze />} />

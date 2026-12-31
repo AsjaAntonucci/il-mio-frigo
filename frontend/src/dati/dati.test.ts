@@ -5,16 +5,17 @@ import { ErroreDati, erroreDati, messaggioErrore, svelaIscritto } from './errori
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear() })
 
-test("all'uscita sparisce tutto ciò che è della 4.0, tranne i dati della 3.1 e la sessione, che gestisce Supabase", () => {
+test("all'uscita sparisce tutto ciò che è della 4.0, tranne i dati della 3.1, se si è già chiesto di copiarli e la sessione, che gestisce Supabase", () => {
   localStorage.setItem('frigo-v1', '3.1')
   localStorage.setItem(CHIAVE_SESSIONE, 's')
   localStorage.setItem(`${CHIAVE_SESSIONE}-user`, 's')
+  localStorage.setItem('frigo4.chiesto31', '1')
   localStorage.setItem('frigo4.articoli', 'x')
   localStorage.setItem('frigo4.spesa', 'x')
   sessionStorage.setItem('frigo4.bozza', 'x')
   sessionStorage.setItem('altro', 'x')
   cancellaCopiaLocale()
-  expect(Object.keys(localStorage).sort()).toEqual(['frigo-v1', CHIAVE_SESSIONE, `${CHIAVE_SESSIONE}-user`].sort())
+  expect(Object.keys(localStorage).sort()).toEqual(['frigo-v1', 'frigo4.chiesto31', CHIAVE_SESSIONE, `${CHIAVE_SESSIONE}-user`].sort())
   expect(Object.keys(sessionStorage)).toEqual(['altro'])
 })
 test("l'invito in sospeso resta se cambia account o l'accesso scade; con \"Esci\" sparisce", () => {
