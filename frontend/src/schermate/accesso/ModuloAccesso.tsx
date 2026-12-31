@@ -38,9 +38,16 @@ export function Foglio({ titolo, children }: { titolo: string; children: ReactNo
   return <><h1 ref={h1} className="text-[min(2rem,11cqi)] wrap-anywhere max-[22.4rem]:text-[min(1.75rem,11cqi)]">{titolo}</h1>{children}</>
 }
 
+/** La 3.1 sta in v3/ e legge ancora i suoi prodotti da questo dispositivo. */
+const Vecchia = () => <a href={`${import.meta.env.BASE_URL}v3/`} className="inline-flex min-h-11 items-center justify-self-start font-semibold underline underline-offset-3">Apri la versione 3.1</a>
+
 /** Struttura unica di accesso, iscrizione e recupero. */
 export function ModuloAccesso({ titolo, stato, scelta, azione, inCorso, errore, controllo, onInvia, children, sotto }: Proprieta) {
   const { riquadro, riprova, fallito: bloccato } = controllo ?? SENZA_CONTROLLO
+  // Senza la chiave anti-bot il server non fa entrare nessuno: inutile chiedere email e password.
+  if (controllo && !import.meta.env.VITE_TURNSTILE_CHIAVE) {
+    return <Foglio titolo={titolo}><p>Gli account non sono ancora attivi: la versione nuova sta per arrivare. Intanto puoi usare la 3.1.</p><Vecchia /></Foglio>
+  }
   return (
     <Foglio titolo={titolo}>
       {scelta && <SceltaAccesso pagina={scelta} />}
@@ -57,6 +64,7 @@ export function ModuloAccesso({ titolo, stato, scelta, azione, inCorso, errore, 
         {riquadro && <div ref={riquadro} hidden={bloccato} />}
       </form>
       {sotto}
+      {scelta && localStorage.getItem('frigo-v1') !== null && <div><p>I prodotti della versione 3.1 sono ancora su questo dispositivo.</p><Vecchia /></div>}
     </Foglio>
   )
 }

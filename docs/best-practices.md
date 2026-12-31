@@ -61,13 +61,13 @@ Versioni [SemVer](https://semver.org/lang/it/): correzione `x.y.Z`, funzione `x.
 - [ ] Versione aggiornata in `package.json`, `config.js`, `build.gradle`; voce in `CHANGELOG.md`
 - [ ] Versione aggiornata mostrata e approvata, prima di ogni commit e push
 - [ ] Commit, push, etichetta `vX.Y.Z`
-- [ ] Pubblicazione su `gh-pages`, poi prova sul sito vero
+- [ ] Il push su `main` pubblica da solo il sito (`sito.yml`): controllare che finisca bene, poi prova sul sito vero
 
 **Se qualcosa non è verificato, non si pubblica**, oppure lo si scrive nel changelog.
 
 ## 9. Dopo il rilascio
 - Aprire il sito pubblicato e ripetere il flusso principale.
-- Se si rompe qualcosa: prima tornare alla versione precedente (`git revert` del commit su `gh-pages`), poi cercare la causa.
+- Se si rompe qualcosa: prima tornare alla versione precedente (`git revert` su `main`: il sito si ricompila da solo; una modifica fatta solo in `gh-pages` si perde al push seguente), poi cercare la causa.
 - Ogni problema trovato dagli utenti diventa un test.
 
 ## APK Android

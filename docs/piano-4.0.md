@@ -403,8 +403,9 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 **File:** `src/dominio/importa31.ts`, `src/schermate/accesso/Importa.tsx`, `public/avvio.js`, `tools/pubblica4.sh`
 **Produce:** `leggi31(testo: string|null): Dati31|null`, `converti31(d: Dati31, frigorifero: string): Promise<{articoli, spesa, movimenti, scartati: number}>`.
 - [ ] Identificativi ricavati da frigorifero e id della 3.1: ripetere la copia non crea doppioni. `frigo-v1` si legge soltanto.
-- [ ] `avvio.js`: `#unisci=…` → `v3/#unisci=…`; browser sotto i minimi → pagina di spiegazione con link a `v3/`.
-- [ ] `pubblica4.sh <cartella>`: build della 4.0 nella radice, `app/` in `v3/`, `frigo.apk` in entrambe.
+- [x] `avvio.js`: `#unisci=…` → `v3/#unisci=…`; browser sotto i minimi → pagina di spiegazione con link a `v3/`. (2026-12-31)
+- [x] `pubblica4.sh <cartella>`: build della 4.0 nella radice, `app/` in `v3/`. `frigo.apk` sta solo nella radice, dove portano già i link della 3.1. Lo esegue `sito.yml` a ogni push su `main` (2026-12-31).
+- **Anticipato su richiesta dell'utente:** la 4.0 va all'indirizzo principale prima dell'archivio nuovo. Finché `VITE_TURNSTILE_CHIAVE` è vuota la pagina di accesso lo dice e rimanda alla 3.1. Finché il compito 14 non produce `sw.js`, `pubblica4.sh` ne mette uno di passaggio (`tools/sw-passaggio.js`), senza memoria: la 4.0 non si apre ancora senza rete.
 - [ ] Prove: dati veri di esempio della 3.0 e della 3.1, dati rovinati, 500 prodotti, copia ripetuta; **telefono con la 3.1 installata**: aggiornamento, dati presenti, copia riuscita, `/v3/` ancora funzionante anche senza rete; link creato dal tablet che arriva a `/v3/` e si collega (archivio locale).
 
 ### Compito 16: verifica finale e pubblicazione
@@ -422,7 +423,7 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 > 4. commit, push, tag `v4.0.0`, sito;
 > 5. controllo sul sito vero con un account di prova, della 3.1 in `/v3/` e del tablet.
 >
-> **Per tornare indietro:** `git revert` su `gh-pages` rimette la 3.1 all'indirizzo principale. Le tabelle nuove restano e non disturbano.
+> **Per tornare indietro:** in `tools/pubblica4.sh` si rimette la 3.1 nella radice e si fa push su `main`: ci pensa `sito.yml`. Un revert solo su `gh-pages` si perde al push seguente. Le tabelle nuove restano e non disturbano.
 
 ---
 

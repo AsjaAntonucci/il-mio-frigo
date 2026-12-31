@@ -1,0 +1,87 @@
+# A ogni push su main ricompila il sito e lo mette in gh-pages, il ramo che GitHub Pages pubblica.
+# gh-pages non si modifica a mano: il push successivo su main lo riscrive (resta solo frigo.apk).
+name: Sito
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: sito
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  prepara:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Qui girano le librerie di npm: niente permesso di scrittura.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Prove della 3.1
+        run: npm test
+      - name: Librerie della 4.0
+        run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - name: Controlli e prove della 4.0
+        run: npm run lint && npm test
+        working-directory: frontend
+      - name: Prepara il sito
+        run: |
+          bash tools/pubblica4.sh "$RUNNER_TEMP/sito"
+          echo "$GITHUB_SHA" > "$RUNNER_TEMP/sito/versione.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sito
+          path: ${{ runner.temp }}/sito
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+  pubblica:
+    needs: prepara
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: ramo
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sito
+          path: sito
+      - name: Allinea gh-pages
+        run: |
+          for f in index.html avvio.js sw.js v3/index.html v3/sw.js v3/js/app.js versione.txt; do test -s "sito/$f"; done
+          find ramo -mindepth 1 -maxdepth 1 ! -name .git ! -name frigo.apk -exec rm -rf {} +
+          cp -r sito/. ramo/
+          cd ramo
+          test -s frigo.apk
+          git add -A
+          if git diff --cached --quiet; then echo "gh-pages è già allineato"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Sito da main ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
+      - name: Fa ripartire GitHub Pages
+        # I push fatti da un workflow non avviano da soli la pubblicazione.
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Controlla il sito vero
+        run: |
+          for _ in $(seq 40); do
+            v=$(curl -fsS "https://asjaantonucci.github.io/il-mio-frigo/versione.txt?$RANDOM" || true)
+            if [ "$v" = "$GITHUB_SHA" ]; then echo "Il sito è alla versione $v"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Dopo 10 minuti il sito non è ancora alla versione $GITHUB_SHA"; exit 1
