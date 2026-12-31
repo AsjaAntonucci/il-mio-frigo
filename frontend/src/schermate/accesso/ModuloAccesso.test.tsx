@@ -11,29 +11,30 @@ const mostra = (altro: { scelta?: '/accedi' } = { scelta: '/accedi' }) => render
 const vecchia = () => screen.queryByRole('link', { name: 'Apri la versione 3.1' })
 afterEach(() => { vi.unstubAllEnvs(); localStorage.clear() })
 
-test('finché manca la chiave anti-bot non si chiedono dati che non servono, e si può aprire la 3.1', () => {
-  vi.stubEnv('VITE_TURNSTILE_CHIAVE', '')
+test("finché l'archivio non è pronto non si chiedono dati che non servono, e si può aprire la 3.1", () => {
+  vi.stubEnv('VITE_ACCOUNT', 'no')
   mostra()
   expect(screen.getByText(/account non sono ancora attivi/)).not.toBeNull()
   expect(screen.queryByLabelText('Email')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Accedi' })).toBeNull()
   expect(vecchia()?.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}v3/`)
 })
-test('con la chiave si accede, e chi non ha la 3.1 non ne sente parlare', () => {
-  vi.stubEnv('VITE_TURNSTILE_CHIAVE', 'chiave')
+test('con gli account attivi si accede anche senza anti-bot, e chi non ha la 3.1 non ne sente parlare', () => {
+  vi.stubEnv('VITE_ACCOUNT', 'si')
+  vi.stubEnv('VITE_TURNSTILE_CHIAVE', '')
   mostra()
   expect(screen.getByRole('button', { name: 'Accedi' })).not.toBeNull()
   expect(vecchia()).toBeNull()
 })
 test('chi ha i prodotti nella 3.1 su questo dispositivo sa dove trovarli', () => {
-  vi.stubEnv('VITE_TURNSTILE_CHIAVE', 'chiave')
+  vi.stubEnv('VITE_ACCOUNT', 'si')
   localStorage.setItem('frigo-v1', '{}')
   mostra()
   expect(screen.getByRole('button', { name: 'Accedi' })).not.toBeNull()
   expect(vecchia()).not.toBeNull()
 })
 test('non nelle altre pagine, come il recupero della password', () => {
-  vi.stubEnv('VITE_TURNSTILE_CHIAVE', 'chiave')
+  vi.stubEnv('VITE_ACCOUNT', 'si')
   localStorage.setItem('frigo-v1', '{}')
   mostra({})
   expect(vecchia()).toBeNull()

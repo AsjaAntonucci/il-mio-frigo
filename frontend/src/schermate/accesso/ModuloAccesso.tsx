@@ -44,8 +44,8 @@ const Vecchia = () => <a href={`${import.meta.env.BASE_URL}v3/`} className="inli
 /** Struttura unica di accesso, iscrizione e recupero. */
 export function ModuloAccesso({ titolo, stato, scelta, azione, inCorso, errore, controllo, onInvia, children, sotto }: Proprieta) {
   const { riquadro, riprova, fallito: bloccato } = controllo ?? SENZA_CONTROLLO
-  // Senza la chiave anti-bot il server non fa entrare nessuno: inutile chiedere email e password.
-  if (controllo && !import.meta.env.VITE_TURNSTILE_CHIAVE) {
+  // Finché l'archivio nuovo non è pronto non entra nessuno: inutile chiedere email e password.
+  if (controllo && import.meta.env.VITE_ACCOUNT !== 'si') {
     return <Foglio titolo={titolo}><p>Gli account non sono ancora attivi: la versione nuova sta per arrivare. Intanto puoi usare la 3.1.</p><Vecchia /></Foglio>
   }
   return (

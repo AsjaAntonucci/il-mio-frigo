@@ -1,7 +1,7 @@
 # Il mio frigo
 Un vecchio tablet Android diventa il pannello del frigo: scansione dei prodotti, scadenze, avvisi, ricette, lista della spesa e sprechi. Lo stesso frigo si condivide con telefoni Android e iPhone.
 
-- **Versione 4.0 (nuova grafica, in sviluppo):** https://asjaantonucci.github.io/il-mio-frigo/ — account e frigo condiviso si attivano quando l'archivio nuovo è pronto.
+- **Versione 4.0 (nuova grafica, in sviluppo):** https://asjaantonucci.github.io/il-mio-frigo/ — con account e frigo condiviso.
 - **Versione 3.1 (in uso):** https://asjaantonucci.github.io/il-mio-frigo/v3/
 - **App Android:** https://asjaantonucci.github.io/il-mio-frigo/frigo.apk
 

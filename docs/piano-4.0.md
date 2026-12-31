@@ -428,7 +428,7 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 - [ ] Identificativi ricavati da frigorifero e id della 3.1: ripetere la copia non crea doppioni. `frigo-v1` si legge soltanto.
 - [x] `avvio.js`: `#unisci=…` → `v3/#unisci=…`; browser sotto i minimi → pagina di spiegazione con link a `v3/`. (2026-12-31)
 - [x] `pubblica4.sh <cartella>`: build della 4.0 nella radice, `app/` in `v3/`. `frigo.apk` sta solo nella radice, dove portano già i link della 3.1. Lo esegue `sito.yml` a ogni push su `main` (2026-12-31).
-- **Anticipato su richiesta dell'utente:** la 4.0 va all'indirizzo principale prima dell'archivio nuovo. Finché `VITE_TURNSTILE_CHIAVE` è vuota la pagina di accesso lo dice e rimanda alla 3.1. Dal compito 14 si apre anche senza rete.
+- **Anticipato su richiesta dell'utente:** la 4.0 va all'indirizzo principale prima dell'archivio nuovo. Finché `VITE_ACCOUNT` non è `si` la pagina di accesso lo dice e rimanda alla 3.1. Dal compito 14 si apre anche senza rete.
 - [ ] Prove: dati veri di esempio della 3.0 e della 3.1, dati rovinati, 500 prodotti, copia ripetuta; **telefono con la 3.1 installata**: aggiornamento, dati presenti, copia riuscita, `/v3/` ancora funzionante anche senza rete; link creato dal tablet che arriva a `/v3/` e si collega (archivio locale).
 
 ### Compito 16: verifica finale e pubblicazione
@@ -452,14 +452,18 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 
 ## Impostazioni di accesso da fare a mano nel progetto vero
 Mai con `supabase config push`: manderebbe limiti larghi e chiavi di prova.
-- [ ] Password minima 10 caratteri.
-- [ ] Conferma email accesa; **conferma telefono accesa** anche se gli SMS sono spenti, altrimenti si scopre chi è iscritto.
-- [ ] Durata dei collegamenti: un'ora. Doppia conferma per il cambio email. Accesso recente per il cambio password.
-- [ ] Indirizzo del sito `https://asjaantonucci.github.io/il-mio-frigo/`, con la barra finale: i modelli delle email ci attaccano `#/…`.
-- [ ] Modelli da `supabase/templates/`: conferma, recupero, avviso "password cambiata" (da accendere).
-- [ ] Servizio email proprio: quello di Supabase manda pochissimi messaggi all'ora.
+
+**Applicato il 2026-12-31:** le migrazioni `20270101000001`-`4` (da qui in poi non si modificano: ogni cambiamento va in un file nuovo) e le funzioni `cerca-prodotto` ed `elimina-account`, che leggono i file da GitHub al commit `a198945`.
+
+- [x] Password minima 10 caratteri. (2026-12-31)
+- [x] Conferma email accesa; **conferma telefono accesa** anche se gli SMS sono spenti, altrimenti si scopre chi è iscritto. (2026-12-31)
+- [x] Durata dei collegamenti: un'ora. Doppia conferma per il cambio email. Accesso recente per il cambio password. (2026-12-31)
+- [x] Indirizzo del sito `https://asjaantonucci.github.io/il-mio-frigo/`, con la barra finale: i modelli delle email ci attaccano `#/…`. (2026-12-31)
+- [x] Modelli da `supabase/templates/`: conferma, recupero, avviso "password cambiata" (da accendere). (2026-12-31)
+- [x] Email: una Gmail dedicata all'app, collegata in Authentication → Emails → SMTP Settings (`smtp.gmail.com`, porta 465, "password per le app" inserita dall'utente). Il servizio incluso in Supabase scrive solo ai membri del team. Collegata e provata con un'iscrizione vera il 2026-12-31: messaggio arrivato, account confermato dal sito, frigo creato.
 - [ ] Authentication → Audit Logs: spegnere "Write audit logs to the database" e svuotare `auth.audit_log_entries`. Altrimenti l'email di chi elimina l'account resta nel database.
-- [ ] Turnstile: chiave segreta in Supabase, chiave pubblica in `frontend/.env.production`. **Finché manca, nell'app vera non si può accedere.**
+- **Turnstile: non si usa, per scelta dell'utente (2026-12-31).** Restano i limiti di Supabase e la conferma dell'email. Se arrivano iscrizioni finte si accende: prima la chiave pubblica in `frontend/.env.production` e la pubblicazione, poi quella segreta in Supabase. Nell'ordine inverso nessuno riesce ad accedere.
+- [x] Ultimo passo: `VITE_ACCOUNT=si` in `frontend/.env.production` (2026-12-31). Se torna `no`, la pagina di accesso dice che gli account non sono attivi.
 - [ ] Turnstile e limiti valgono per tutto il progetto Supabase. La 3.1 non usa account, quindi non ne risente (controllato in `app/js/`).
 
 ## Corrispondenza con il progetto
