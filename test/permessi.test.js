@@ -310,6 +310,17 @@ test('rimuovere: solo il proprietario, non sé stesso; chi è tolto non legge pi
   await x.anna.rpc('rimuovi_membro', x.bruno.id); a.deepEqual(await nomi(x.bruno), []); a.deepEqual(await nomi(x.anna), ['Latte']);
   a.equal((await x.bruno.query('select * from public.profilo')).rowCount, 1); await metti(x.bruno, { nome: 'Mio' }); a.deepEqual(await nomi(x.anna), ['Latte']);
 });
+test('rimuovere: gli inviti di quel frigo non ancora usati non valgono più, gli altri sì', async () => {
+  const x = await casa(), codice = async u => (await u.rpc('crea_invito')).codice, vale = async (u, c) => (await u.rpc('anteprima_invito', c)).esito;
+  const usato = await codice(x.anna); await x.dario.rpc('accetta_invito', usato, true);
+  const due = [await codice(x.anna), await codice(x.anna)], diCarla = await codice(x.carla);
+  // Un tentativo che non rimuove nessuno non tocca gli inviti.
+  await x.anna.rpc('rimuovi_membro', uuid()); await a.rejects(x.bruno.rpc('rimuovi_membro', x.dario.id), { code: 'PT403' }); a.equal(await vale(x.carla, due[0]), 'ok');
+  await x.anna.rpc('rimuovi_membro', x.bruno.id);
+  for (const c of due) { a.equal(await vale(x.bruno, c), 'scaduto'); a.equal((await x.bruno.rpc('accetta_invito', c, true)).esito, 'scaduto'); }
+  a.notEqual(await x.frigoDi(x.bruno), x.f); a.equal(await vale(x.dario, usato), 'gia_membro'); a.equal(await vale(x.bruno, diCarla), 'ok');
+  a.equal((await x.bruno.rpc('accetta_invito', await codice(x.anna), true)).esito, 'ok'); a.equal(await x.frigoDi(x.bruno), x.f);
+});
 test('rimuovere chi non c\'è (più): stessa risposta che stia altrove o non esista; solo chi è proprietario la riceve', async () => {
   const x = await casa();
   for (const id of [x.carla.id, x.dario.id, uuid()]) a.deepEqual(await x.anna.rpc('rimuovi_membro', id), { esito: 'non_c_e' });

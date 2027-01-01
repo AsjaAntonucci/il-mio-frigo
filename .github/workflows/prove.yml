@@ -1,0 +1,76 @@
+# A ogni push: tutte le prove, comprese quelle lente che sito.yml non aspetta. Tutto in locale, mai sull'archivio vero:
+# per questo mancano npm run test:sync, che lo usa, e le misure di velocità, che su queste macchine non valgono.
+name: Prove
+on:
+  push:
+    branches-ignore: [gh-pages]
+  workflow_dispatch:
+concurrency:
+  group: prove-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  TZ: Europe/Rome
+jobs:
+  archivio:
+    name: Archivio e 3.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run test:permessi
+      - run: npm run test:archivio
+        if: ${{ !cancelled() }}
+      # La 3.1 usa i caratteri del sistema: senza Roboto le misure dei testi sarebbero altre.
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-roboto-unhinted
+        if: ${{ !cancelled() }}
+      - run: npm run test:ui
+        if: ${{ !cancelled() }}
+  schermate:
+    name: 4.0 in ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            progetti: --project=componenti --project=frigo --project=categorie --project=aggiungi --project=scansione --project=spesa --project=ricette --project=profilo --project=condivisione --project=account --project=importa --project=rete --project=finale --project=versione
+          - browser: firefox
+            progetti: --project=firefox --project=firefox-componenti --project=firefox-versione
+          - browser: webkit
+            progetti: --project=webkit --project=webkit-componenti --project=webkit-versione
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - name: Archivio di prova
+        run: npx supabase start
+      - name: Controlli, unità e dati
+        if: matrix.browser == 'chromium'
+        run: npm run lint && npm test && npm run test:dati
+        working-directory: frontend
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: frontend
+      - run: npx playwright test --workers=3 --retries=1 ${{ matrix.progetti }}
+        working-directory: frontend
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: schermate-${{ matrix.browser }}
+          path: frontend/test-results
+          retention-days: 7

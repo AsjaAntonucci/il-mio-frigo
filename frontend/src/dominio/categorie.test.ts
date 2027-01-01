@@ -117,3 +117,7 @@ test('consiglio: da scaduto dipende dal cibo', () => {
   expect(consiglioPer('pasta', true)).toBe('Controlla odore e aspetto prima di decidere.')
   expect(consiglioPer('integratori', true)).toBe('I farmaci scaduti vanno nel contenitore della farmacia.')
 })
+test('"decongelato" vuol dire il contrario di surgelato: sta in frigo', () => {
+  for (const nome of ['Filetto di merluzzo decongelato', 'Gamberi decongelati', 'Salmone scongelato']) expect(CATALOGO.postoPer(nome, [], 'pesce'), nome).toBe('frigo')
+  expect(CATALOGO.postoPer('Gamberi congelati', [], 'pesce')).toBe('freezer')
+})

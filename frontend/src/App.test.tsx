@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, type Mock, test, vi } from 'vitest'
 import { App } from './App.tsx'
 import { ricordaInvito } from './dati/invito.ts'
+import { richieste } from './dati/richieste.ts'
 import { NuovaPassword } from './schermate/accesso/NuovaPassword.tsx'
 
 type Ascolto = (evento: string, sessione: unknown) => void
@@ -62,6 +63,17 @@ test('se in un\'altra scheda entra un\'altra persona, ciò che stava scrivendo l
   cambia('SIGNED_IN', BRUNO)
   await waitFor(() => { expect(screen.queryByDisplayValue('Regalo per Bruno')).toBeNull() })
   expect(sessionStorage.getItem('frigo4.bozza') ?? '').not.toContain('Regalo')
+})
+test('quando entra dall\'altra scheda ha già scritto il suo nome: la memoria della prima sparisce lo stesso', async () => {
+  const user = apri(ANNA, '#/aggiungi/mano')
+  await user.type(await screen.findByLabelText('Nome'), 'Regalo per Bruno')
+  richieste.setQueryData(['spesa', 'anna'], [{ id: 'L', nome: 'Latte', categoria: 'latte', comprata: false }])
+  localStorage.setItem('frigo4.utente', 'bruno')
+  cambia('SIGNED_IN', BRUNO)
+  await waitFor(() => { expect(screen.queryByDisplayValue('Regalo per Bruno')).toBeNull() })
+  expect(richieste.getQueryData(['spesa', 'anna'])).toBeUndefined()
+  expect(sessionStorage.getItem('frigo4.bozza') ?? '').not.toContain('Regalo')
+  expect(localStorage.getItem('frigo4.utente')).toBe('bruno')
 })
 test('se in un\'altra scheda entra un\'altra persona, una domanda già aperta si chiude: non deve agire per lei', async () => {
   const user = apri(ANNA, '#/profilo')

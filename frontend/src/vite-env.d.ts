@@ -10,4 +10,7 @@ interface ImportMetaEnv {
   readonly VITE_ACCOUNT: string
   /** Vuota: controllo anti-bot spento. */
   readonly VITE_TURNSTILE_CHIAVE: string
+  /** Chi gestisce i dati e l'email a cui scrivergli, per la pagina Privacy. */
+  readonly VITE_TITOLARE: string
+  readonly VITE_CONTATTO: string
 }

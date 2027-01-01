@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { expect, type Page, test } from '@playwright/test'
 import { creaAccount, dispositivo, metti, persona, riga, SUPABASE } from '../prove/locale.ts'
-import { controllaAperta, MISURE } from './controlli.ts'
+import { controllaAperta, MISURE, scatta } from './controlli.ts'
 
 async function dentro(page: Page): Promise<SupabaseClient> {
   const { db, sessione } = await dispositivo(await creaAccount(persona('Anna')))
@@ -48,9 +48,29 @@ test('senza rete il resto del profilo c\'è, e gli sprechi si possono riprovare'
 test('fonti e licenze: chi ha i dati, e i testi completi', async ({ page }) => {
   await dentro(page)
   await page.goto('#/profilo')
+  // Finché arrivano i dati le voci si spostano: un clic in quel momento va a vuoto.
+  await expect(sprechi(page)).toContainText('Ancora niente da mostrare')
   await page.getByRole('link', { name: 'Fonti e licenze' }).click()
   await expect(page.getByRole('main').getByRole('link', { name: 'Open Food Facts' })).toHaveAttribute('href', 'https://world.openfoodfacts.org')
   for (const [width, height] of MISURE) { await page.setViewportSize({ width, height }); await controllaAperta(page) }
   const testo = await (await page.request.get(await page.getByRole('link', { name: 'Testi delle licenze' }).evaluate((a: HTMLAnchorElement) => a.href))).text()
   for (const chi of ['react ', 'react-router ', '@supabase/supabase-js', '@tanstack/react-query', 'zxing-wasm', 'ZXing-C++', 'tailwindcss', 'SIL OPEN FONT LICENSE', 'Apache License', 'Permission is hereby granted']) expect(testo).toContain(chi)
+})
+test('privacy: dal profilo, e prima di creare l\'account senza perdere ciò che si è scritto', async ({ page, context }) => {
+  await page.goto('#/iscriviti')
+  await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Anna')
+  const [altra] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'Come usiamo i tuoi dati' }).click()])
+  await expect(altra.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+  for (const [width, height] of MISURE) { await altra.setViewportSize({ width, height }); await controllaAperta(altra); await scatta(altra, `${width}-privacy-fuori`) }
+  await altra.close()
+  await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Anna')
+  await controllaAperta(page)
+  await dentro(page)
+  await page.reload()
+  await page.getByRole('link', { name: 'Profilo' }).click()
+  await expect(sprechi(page)).toContainText('Ancora niente da mostrare')
+  await page.getByRole('link', { name: /^Privacy/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'frigo@example.com' })).toHaveAttribute('href', 'mailto:frigo@example.com')
+  for (const [width, height] of MISURE) { await page.setViewportSize({ width, height }); await controllaAperta(page); await scatta(page, `${width}-privacy`) }
 })

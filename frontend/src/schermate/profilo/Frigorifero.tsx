@@ -67,7 +67,7 @@ export function IlTuoFrigo({ frigo, errore, riprova }: { frigo: Frigorifero | un
       {aperta?.cosa === 'rimuovi' && (
         <Finestra titolo={`Rimuovi ${aperta.persona.nome} dal frigo?`} onChiudi={chiudi}>
           <Conferma titolo={`Rimuovi ${aperta.persona.nome} dal frigo?`} bottone="Rimuovi" azione={async () => { await rimuoviPersona(aperta.persona.id); return `${aperta.persona.nome} non è più nel frigo` }}>
-            <p>Non vedrà più questi prodotti e riceverà un frigo nuovo e vuoto. Ciò che ha aggiunto resta qui. Per rientrare serve un altro invito.</p>
+            <p>Non vedrà più questi prodotti e riceverà un frigo nuovo e vuoto. Ciò che ha aggiunto resta qui. Gli inviti non ancora usati smettono di valere: per rientrare ne serve uno nuovo.</p>
           </Conferma>
         </Finestra>
       )}

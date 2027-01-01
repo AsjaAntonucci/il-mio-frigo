@@ -1,4 +1,4 @@
-import { type DataIso, GIORNI_PRESTO, giorniTra } from './date.ts'
+import { type DataIso, GIORNI_PRESTO, giorniTra, perScadenza } from './date.ts'
 
 const SOGLIE = ['scaduto', 'oggi', 'domani', 'presto'] as const
 type Soglia = (typeof SOGLIE)[number]
@@ -27,8 +27,9 @@ export const segnaVisti = (prodotti: readonly Prodotto[], oggi: DataIso): Visti 
   Object.fromEntries(prodotti.flatMap((p) => { const k = chiaveAvviso(p.scadenza, oggi); return k === null ? [] : [[p.id, k]] }))
 
 export function fraseAvviso(prodotti: readonly Prodotto[], oggi: DataIso): string {
+  const inFila = [...prodotti].sort(perScadenza)
   return SOGLIE.flatMap((s) => {
-    const nomi = prodotti.filter((p) => soglia(p.scadenza, oggi) === s).map((p) => p.nome), altri = nomi.length - NOMI
+    const nomi = inFila.filter((p) => soglia(p.scadenza, oggi) === s).map((p) => p.nome), altri = nomi.length - NOMI
     if (nomi.length === 0) return []
     return `${TITOLI[s]}: ${nomi.slice(0, NOMI).join(', ')}${altri === 1 ? ' e un altro' : altri > 1 ? ` e altri ${altri}` : ''}.`
   }).join(' ')

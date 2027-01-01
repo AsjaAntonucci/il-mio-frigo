@@ -23,8 +23,9 @@ Progetto: [progetto-4.0.md](progetto-4.0.md). Il vecchio tablet resta sulla 3.1.
 | 4.0: [bozzetti](bozzetti/index.html), scelto lo stile A con i ripiani di B | ✅ |
 | 4.0, parte A: progetto React, regole pure, tabelle, permessi e funzioni, provati solo in locale | ✅ |
 | 4.0, parte B: stile e struttura con pulsanti unici ✅, account ✅, elenco del frigo ✅ | ✅ |
-| 4.0, parte C: ricerca per codice ✅, scheda del prodotto, fotocamera | 🔄 |
-| 4.0, parti D–E: uso quotidiano, condivisione, passaggio dalla 3.1 | ⬜ |
+| 4.0, parte C: ricerca per codice, scheda del prodotto, fotocamera, grafica rifatta | ✅ |
+| 4.0, parte D: spesa, ricette, condivisione, account, uso senza rete | ✅ |
+| 4.0, parte E: copia dalla 3.1, privacy, controlli automatici, copia dell'archivio | ✅ |
 | 4.1: ricetta su richiesta e correzione con l'AI | ⬜ |
 | 4.2: nuova app Android | ⬜ |
 

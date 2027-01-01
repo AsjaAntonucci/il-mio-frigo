@@ -57,9 +57,19 @@ async function subito<T>(cambia: (prima: VoceSpesa[]) => VoceSpesa[], torna: (do
   }
 }
 
+type Aggiunta = 'aggiunta' | 'gia_in_lista'
+const inArrivo = new Set<{ nome: string; esito: Promise<Aggiunta> }>()
 /** Una voce già presa torna da prendere, senza una seconda riga. Se non riesce lancia ErroreDati. */
-export async function aggiungiAllaSpesa(scritto: string, categoria?: Categoria): Promise<'aggiunta' | 'gia_in_lista'> {
+export async function aggiungiAllaSpesa(scritto: string, categoria?: Categoria): Promise<Aggiunta> {
   const nome = nomeVoce(scritto)
+  // Un secondo tocco mentre la prima è in viaggio vale come il primo.
+  const prima = voceCon([...inArrivo], nome)
+  if (prima) return prima.esito
+  const questa = { nome, esito: metti(nome, categoria) }
+  inArrivo.add(questa)
+  try { return await questa.esito } finally { inArrivo.delete(questa) }
+}
+async function metti(nome: string, categoria: Categoria | undefined): Promise<Aggiunta> {
   // La copia non basta: una voce che c'era ieri oggi può essere stata tolta, e andrebbe persa senza che nessuno lo dica.
   const gia = voceCon((lettiOra('spesa') ? inMemoria() : undefined) ?? await leggiSpesa(), nome)
   if (gia && !gia.comprata) return 'gia_in_lista'

@@ -31,3 +31,6 @@ test('la frase dice prima ciò che è scaduto, e non diventa lunga', () => {
   expect(fraseAvviso(['A', 'B', 'C', 'D'].map((n) => p(n, 0)), OGGI)).toBe('Scadono oggi: A, B, C e un altro.')
   expect(fraseAvviso([p('A', 9)], OGGI)).toBe('')
 })
+test('i nomi sono nello stesso ordine dei ripiani: per scadenza, poi per nome', () => {
+  expect(fraseAvviso([p('Zucchine', 1), p('Uova', 3), p('Spinaci', 1), p('Latte', 2)], OGGI)).toBe('Domani: Spinaci, Zucchine. Entro 3 giorni: Latte, Uova.')
+})

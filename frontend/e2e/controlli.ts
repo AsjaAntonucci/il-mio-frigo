@@ -43,7 +43,7 @@ export async function controllaAperta(page: Page) {
     const tagliati = Array.from(document.querySelectorAll('[data-tipo], nav a')).filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)
     const schiacciati = Array.from(document.querySelectorAll('main li strong')).filter((e) => e.clientWidth < 80 && e.scrollHeight > 30 * grande).map((e) => e.textContent)
     const alti = Array.from(document.querySelectorAll('main li')).filter((e) => e.getBoundingClientRect().height > 300 * grande ** 2).map((e) => e.textContent.slice(0, 30))
-    return { schiacciati, alti, laterale: document.documentElement.scrollWidth - document.documentElement.clientWidth, piccoli, tagliati }
+    return { schiacciati, alti, laterale: Math.max(...Array.from(document.querySelectorAll(':root, .porta, dialog[open]')).map((e) => e.scrollWidth - e.clientWidth)), piccoli, tagliati }
   })
   expect(misure).toEqual({ schiacciati: [], alti: [], laterale: 0, piccoli: [], tagliati: [] })
   const { violations } = await new AxeBuilder({ page }).analyze()

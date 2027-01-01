@@ -8,10 +8,11 @@ const sql = f => fs.readFileSync(path.join(__dirname, '../supabase', f), 'utf8')
 /** Le connessioni di una prova, che lo spegnimento chiude tutte. */
 const connessioni = (port, spegni) => {
   const pg = require('pg'), pools = [];
+  let fine = false;
   return {
-    pool: db => { const p = new pg.Pool({ host: '127.0.0.1', port, user: 'postgres', database: db, max: 20 }); pools.push(p); return p; },
+    pool: db => { const p = new pg.Pool({ host: '127.0.0.1', port, user: 'postgres', database: db, max: 20 }); p.on('error', e => { if (!fine) throw e; }); pools.push(p); return p; }, // allo spegnimento il server chiude le connessioni rimaste
     async chiudi(p) { pools.splice(pools.indexOf(p), 1); await p.end(); },
-    async ferma() { await Promise.all(pools.map(p => p.end())); spegni(); }
+    async ferma() { fine = true; await Promise.all(pools.map(p => p.end())); spegni(); }
   };
 };
 

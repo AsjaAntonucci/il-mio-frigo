@@ -24,6 +24,7 @@ import { Categorie } from './schermate/profilo/Categorie.tsx'
 import { Elimina } from './schermate/profilo/Elimina.tsx'
 import { Licenze } from './schermate/profilo/Licenze.tsx'
 import { Password } from './schermate/profilo/Password.tsx'
+import { Privacy, PrivacyDaFuori } from './schermate/profilo/Privacy.tsx'
 import { Profilo } from './schermate/profilo/Profilo.tsx'
 import { Ricetta } from './schermate/ricette/Ricetta.tsx'
 import { Ricette } from './schermate/ricette/Ricette.tsx'
@@ -47,12 +48,14 @@ export function App() {
             <Route path="/nuova-password" element={<NuovaPassword />} />
             <Route path="/invito/:codice" element={<Invito />} />
             <Route path="/importa" element={<Importa />} />
+            <Route path="/privacy" element={<PrivacyDaFuori />} />
           </Route>
           <Route element={<SoloDentro />}>
             <Route path="/" element={<PrimaCopia><Elenco /></PrimaCopia>}><Route path="prodotto/:id/:azione?" element={<Dettaglio />} /></Route>
             <Route path="/aggiungi/:passo?/:codice?" element={<Aggiungi />} />
             <Route path="/profilo/categorie" element={<Categorie />} />
             <Route path="/profilo/licenze" element={<Licenze />} />
+            <Route path="/profilo/privacy" element={<Privacy />} />
             <Route path="/profilo/password" element={<Password />} />
             <Route path="/profilo/elimina" element={<Elimina />} />
             <Route path="/ricette" element={<Ricette />} />

@@ -36,7 +36,7 @@ export class ErroreDati extends Error {
 }
 /** Stato 0: la richiesta non ha mai avuto risposta. */
 export const erroreDati = (errore: { code: string; message: string }, stato: number) =>
-  new ErroreDati(stato === 0 ? 'rete' : errore.code === 'PT409' ? 'pieno' : 'server', errore)
+  new ErroreDati(stato === 0 ? 'rete' : errore.message === 'frigo_pieno' ? 'pieno' : 'server', errore)
 
 /** Il testo del server è in inglese e per tecnici: non si mostra mai. */
 export function messaggioErrore(errore: unknown): string {

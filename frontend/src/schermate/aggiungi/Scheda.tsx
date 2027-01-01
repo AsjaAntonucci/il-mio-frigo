@@ -104,7 +104,7 @@ export function Scheda({ bozza: iniziale, origine, versione, onBozza, onSalvato,
     nome: <Campo key="nome" etichetta="Nome" name="nome" data-fuoco={nomeInVista ? '' : undefined} autoComplete="off" maxLength={LIMITI.nome} value={dati.nome} errore={errori.nome} onChange={(e) => { aggiorna(scriviNome(b, e.target.value, catalogo)); if (errori.nome) segnaErrori((x) => ({ ...x, nome: undefined })) }} />,
     marca: <Campo key="marca" etichetta="Marca" autoComplete="off" maxLength={LIMITI.marca} value={dati.marca} onChange={(e) => { aggiorna(cambia(b, { marca: e.target.value })) }} />,
     formato: <Campo key="formato" etichetta="Formato" placeholder="Per esempio 500 g" autoComplete="off" maxLength={LIMITI.formato} value={dati.formato} onChange={(e) => { aggiorna(cambia(b, { formato: e.target.value })) }} />,
-    categoria: <CampoCategoria key="categoria" valore={dati.categoria} nome={dati.nome} onCambia={(c) => { aggiorna(scegliCategoria(b, c, catalogo)) }} />,
+    categoria: <CampoCategoria key="categoria" valore={dati.categoria} nome={dati.nome} onCambia={(c, posto) => { aggiorna(scegliCategoria(b, c, catalogo, posto)) }} />,
   }
   const inVista: Mancante[] = origine === 'mano' ? ['nome'] : mancano
   const chiusi = (['nome', 'marca', 'formato', 'categoria'] as const).filter((k) => !inVista.includes(k))

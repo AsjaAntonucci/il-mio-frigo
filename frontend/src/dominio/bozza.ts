@@ -38,7 +38,11 @@ const conPosto = (b: Bozza, c: Catalogo): Bozza => (b.aMano.includes('posto') ? 
 export function scriviNome(b: Bozza, nome: string, c: Catalogo): Bozza {
   return conPosto(con(b, { nome, ...(!b.aMano.includes('categoria') && { categoria: c.indovina(nome) }) }), c)
 }
-export const scegliCategoria = (b: Bozza, categoria: Categoria, c: Catalogo): Bozza => conPosto(segna(con(b, { categoria }), 'categoria'), c)
+/** Una categoria creata adesso può non essere ancora nel catalogo: il suo posto arriva con lei. */
+export function scegliCategoria(b: Bozza, categoria: Categoria, c: Catalogo, posto?: Posto): Bozza {
+  const scelta = segna(con(b, { categoria }), 'categoria')
+  return posto && !b.aMano.includes('posto') ? con(scelta, { posto }) : conPosto(scelta, c)
+}
 export const scegliPosto = (b: Bozza, posto: Posto): Bozza => segna(con(b, { posto }), 'posto')
 export const cambia = (b: Bozza, dati: Partial<Omit<DatiBozza, 'nome' | 'categoria' | 'posto'>>): Bozza => con(b, dati)
 

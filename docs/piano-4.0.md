@@ -438,11 +438,34 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 
 ### Compito 16: verifica finale e pubblicazione
 **File:** `src/schermate/profilo/Privacy.tsx`, `.github/workflows/{prove,salute}.yml`, `tools/copia-database.sh`, `README.md`, `CHANGELOG.md`, `docs/piano-modifiche.md`
-- [ ] Privacy: dati raccolti, dove stanno, chi li tratta, come scaricarli ed eliminarli, contatto fornito da te.
-- [ ] `prove.yml` esegue tutte le prove a ogni push. `salute.yml` controlla ogni giorno che sito e database rispondano. `copia-database.sh` salva fuori dal repository.
-- [ ] Review di tutto il codice con `open-code-review-delegate`, dell'interfaccia con `unslop-anything` e, se autorizzato, con Better Design. Correggere ciò che è grave.
-- [ ] Prove complete: `frontend` (unità, flussi, accessibilità), permessi, archivio, prove della 3.1. Schermate guardate una per una a ogni dimensione.
-- [ ] Versione 4.0.0 e voce nel `CHANGELOG`.
+- [x] Privacy: dati raccolti, dove stanno, chi li tratta, come scaricarli ed eliminarli. Si apre dal Profilo e da "Crea account". Testo controllato sul codice. (2027-01-01)
+- [ ] Nome di chi gestisce i dati ed email di contatto: `VITE_TITOLARE` e `VITE_CONTATTO` in `frontend/.env.production`. Li dà l'utente, sono pubblici. Finché mancano la pagina rimanda alle segnalazioni su GitHub.
+- [x] `prove.yml` esegue tutte le prove a ogni push. `salute.yml` controlla ogni giorno che sito e archivio rispondano. `copia-database.sh` salva fuori dal repository e toglie le copie più vecchie di 30 giorni. (2027-01-01)
+- [x] Review di tutto il codice con `open-code-review-delegate` e dell'interfaccia con `unslop-anything`: niente di critico o alto. Better Design non è stato autorizzato, quindi non fatto. (2027-01-01)
+- [x] Prove complete: `frontend` (unità, flussi, accessibilità), permessi, archivio, prove della 3.1. (2027-01-01)
+- [x] Telefono virtuale (Android 14, Chrome 113): avviso delle scadenze, finestra e pagine in orizzontale, Privacy, app chiusa e riaperta. (2027-01-01)
+- [x] Versione 4.0.0 e voce nel `CHANGELOG`. (2027-01-01)
+- [ ] Migrazione 7 (inviti dopo una rimozione) da applicare al progetto vero, **prima** di pubblicare: il testo della finestra "Rimuovi" la dà per fatta. Per tornare indietro si rimette `rimuovi_membro` com'è nella migrazione 2, con `create or replace`.
+
+#### Diario del compito 16 (2027-01-01)
+| Scelta o scoperta | Perché |
+|---|---|
+| La copia fatta con lo strumento di Supabase non contiene il trigger sugli account: lo script lo aggiunge | senza, dopo un ripristino i nuovi iscritti non avrebbero un frigo |
+| Prima di ripristinare si tolgono i permessi predefiniti ad `anon` e `authenticated` | la copia contiene i permessi dati, non quelli tolti |
+| Chi entra da un'altra scheda svuota la memoria anche in questa | la lista della spesa della prima persona poteva rispondere alla seconda |
+| "Decongelato" e "scongelato" non vanno più in freezer | proponeva una scadenza di tre mesi. Vale anche per `cerca-prodotto`: **va ripubblicata** |
+| Dopo "Porta a N" la scheda lasciata a metà si cancella | lo stesso codice si riapriva con la scadenza di prima |
+| La categoria creata dalla scheda porta con sé il suo posto, e non torna se si annulla | finiva in Frigo; una risposta lenta cancellava la data appena scritta |
+| Due tocchi su "Metti nella spesa" valgono uno | creavano due voci |
+| Con il telefono in orizzontale, nelle finestre i pulsanti stanno in fondo al contenuto. Nelle pagine restano fissi | coprivano "Quanti ne togli" |
+| Rimuovere una persona annulla gli inviti del frigo non ancora usati | con un secondo invito poteva rientrare entro 24 ore |
+| L'avviso delle scadenze si nasconde mentre si cerca | non c'entra con ciò che si cerca |
+| Con il testo al 200% a 1280 px i filtri vanno sotto la ricerca e i disegni sulla porta spariscono | "Freezer" e "Dispensa" uscivano dallo schermo |
+
+**Rimandato:**
+- "Ripristina" non riesce se un altro frigo ha già un prodotto con lo stesso identificativo. Serve malizia. Ci vuole una migrazione nuova.
+- Su schermi larghi il pulsante di una pagina corta è lontano dal messaggio a cui si riferisce.
+- Ritocchi minori a testi e colori.
 
 > **Punto di controllo E.** Mostrare tutto. **Solo dopo il tuo ok**, in quest'ordine:
 > 1. copia del database vero e applicazione delle migrazioni (fatto: tutte e sei);

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { messaggioErrore, svelaIscritto } from '@/dati/errori.ts'
 import { supabase } from '@/dati/supabase.ts'
 import { Collegamento, ModuloAccesso } from './ModuloAccesso.tsx'
@@ -10,6 +10,8 @@ export function Posta({ email, tipo, testo }: { email: string; tipo: 'signup' | 
   const [inCorso, segnaInCorso] = useState(false)
   const [errore, segnaErrore] = useState<string>()
   const [rimandata, segnaRimandata] = useState(false)
+  const inizio = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { inizio.current?.focus() }, [])
 
   const rimanda = async () => {
     segnaInCorso(true)
@@ -28,7 +30,7 @@ export function Posta({ email, tipo, testo }: { email: string; tipo: 'signup' | 
   return (
     <ModuloAccesso titolo="Controlla la posta" azione="Invia di nuovo" inCorso={inCorso} errore={errore} controllo={controllo} sotto={<Collegamento a="/accedi">Torna ad Accedi</Collegamento>} onInvia={(e) => { e.preventDefault(); void rimanda() }}>
       {/* Riceve il fuoco: chi ascolta lo schermo sente subito che cosa è cambiato. */}
-      <p tabIndex={-1} ref={(e) => { e?.focus() }} className="wrap-anywhere outline-none">{testo}</p>
+      <p tabIndex={-1} ref={inizio} className="wrap-anywhere outline-none">{testo}</p>
       <p>Non la trovi? Guarda tra la posta indesiderata. Il collegamento vale un'ora.</p>
       <p role="status" className="font-semibold empty:hidden">{rimandata && 'Richiesta inviata di nuovo. Può volerci qualche minuto.'}</p>
     </ModuloAccesso>

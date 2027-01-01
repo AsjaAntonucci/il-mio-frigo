@@ -147,3 +147,13 @@ test('"Ne hai già": si spengono le due scelte che scrivono', async () => {
   rete(false)
   expect(['Indietro', 'Aggiungi a parte', 'Porta a 2'].map((n) => bottone(n).disabled)).toEqual([false, true, true])
 })
+test('dopo "Porta a 2" lo stesso codice si riapre con la scadenza vuota', async () => {
+  const gemello: Articolo = { id: 'x', codice: CODICE, nome: 'Spaghetti', marca: '', descrizione: '', categoria: 'pasta', icona: null, formato: '', quantita: 1, posto: 'dispensa', scadenza: '2027-01-05', stimata: false, versione: 1, creato_da: null, creato_il: '', modificato_da: null }
+  finto.articoli = [gemello]
+  const user = apri(`/aggiungi/codice/${CODICE}`)
+  await user.type(await screen.findByLabelText('Scadenza'), '050127')
+  await user.click(bottone('Salva prodotto'))
+  await user.click(await screen.findByRole('button', { name: 'Porta a 2' }))
+  expect(await screen.findByText('Spaghetti: in dispensa')).toBeTruthy()
+  expect(sessionStorage).toHaveLength(0)
+})

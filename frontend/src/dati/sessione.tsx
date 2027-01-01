@@ -29,8 +29,10 @@ function ricordata(): Utente | null {
 
 /** Chi entra non trova niente di chi c'era prima. All'apertura va fatto prima di leggere: dopo butterebbe via le letture già partite. */
 function ricorda(id: string) {
+  // Chi è entrato da un'altra scheda lì ha già scritto il suo nome, ma nella memoria di questa c'è ancora chi c'era prima.
+  const altro = mio !== undefined && mio !== id
   mio = id
-  if (localStorage.getItem(CHIAVE_UTENTE) === id) return
+  if (!altro && localStorage.getItem(CHIAVE_UTENTE) === id) return
   dimentica(id)
   localStorage.setItem(CHIAVE_UTENTE, id)
 }

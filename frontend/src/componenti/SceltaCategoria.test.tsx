@@ -22,7 +22,7 @@ beforeEach(() => {
 const cambia = vi.fn()
 function Scheda({ nome }: { nome: string }) {
   const [c, imposta] = useState('altro')
-  return <><Campo etichetta="Marca" /><CampoCategoria valore={c} nome={nome} onCambia={(x) => { cambia(x); imposta(x) }} /></>
+  return <><Campo etichetta="Marca" /><CampoCategoria valore={c} nome={nome} onCambia={(...x) => { cambia(...x); imposta(x[0]) }} /></>
 }
 const apri = async (nome = '', catalogo = CATALOGO) => {
   cambia.mockClear()
@@ -71,7 +71,7 @@ test('nessun risultato: si crea da lì, e la categoria nuova resta scelta', asyn
   expect(screen.getByLabelText<HTMLInputElement>('Nome').value).toBe('Xyz')
   await user.click(screen.getByRole('button', { name: 'Crea categoria' }))
   expect(crea.mock.calls).toEqual([[{ nome: 'Xyz', icona: 'altro', posto: 'frigo', giorni: CATALOGO.di('altro').giorni }]])
-  expect(cambia.mock.calls).toEqual([['miaabcdefghijkl']])
+  expect(cambia.mock.calls.map(([c]) => c as string)).toEqual(['miaabcdefghijkl'])
   expect(screen.getByLabelText<HTMLInputElement>('Marca').value).toBe('Aia')
 })
 test('icona, posto e durata si propongono dal nome, ma ciò che si tocca a mano resta', async () => {
@@ -119,7 +119,7 @@ test('se il salvataggio non riesce lo dice e si può riprovare; doppio tocco, un
     expect(screen.getByRole('alert').textContent).toBe('Non riesco a collegarmi. Controlla la rete e riprova.')
     await user.click(screen.getByRole('button', { name: 'Crea categoria' }))
   }
-  expect(cambia.mock.calls).toEqual([['miaabcdefghijkl']])
+  expect(cambia.mock.calls.map(([c]) => c as string)).toEqual(['miaabcdefghijkl'])
 })
 test('senza rete si sceglie tra quelle che ci sono, ma non se ne creano', async () => {
   const user = await apri('', creaCatalogo([]))
@@ -134,4 +134,24 @@ test('senza rete si sceglie tra quelle che ci sono, ma non se ne creano', async 
   await user.clear(screen.getByLabelText('Cerca una categoria'))
   await user.click(screen.getByRole('option', { name: 'Burro' }))
   expect(cambia.mock.calls).toEqual([['burro']])
+})
+test('chi annulla mentre la categoria si sta ancora creando non se la ritrova scelta', async () => {
+  let arriva: (c: string) => void = () => undefined
+  crea.mockReturnValueOnce(new Promise((ok) => { arriva = ok }))
+  const user = await apri()
+  await user.type(screen.getByRole('searchbox'), 'xyz')
+  await user.click(screen.getByRole('button', { name: 'Crea «xyz»' }))
+  await user.click(screen.getByRole('button', { name: 'Crea categoria' }))
+  await user.click(screen.getByRole('button', { name: 'Annulla' }))
+  await act(async () => { arriva('miaabcdefghijkl'); await Promise.resolve() })
+  expect(cambia).not.toHaveBeenCalled()
+})
+test('insieme alla categoria nuova arriva il posto scelto per lei', async () => {
+  crea.mockResolvedValue('miaabcdefghijkl')
+  const user = await apri()
+  await user.type(screen.getByRole('searchbox'), 'xyz')
+  await user.click(screen.getByRole('button', { name: 'Crea «xyz»' }))
+  await user.click(screen.getByRole('radio', { name: 'Dispensa' }))
+  await user.click(screen.getByRole('button', { name: 'Crea categoria' }))
+  expect(cambia.mock.calls).toEqual([['miaabcdefghijkl', 'dispensa']])
 })

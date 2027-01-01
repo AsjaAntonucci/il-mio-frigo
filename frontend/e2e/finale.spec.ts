@@ -49,7 +49,7 @@ test('il testo grande scelto nel telefono ingrandisce tutta l\'app, non solo alc
     })
   }
 })
-for (const width of [320, 390]) {
+for (const width of [320, 390, 768, 1280]) {
   test(`testo al 200% a ${width} px: niente esce di lato e ogni comando si raggiunge`, async ({ page }) => {
     test.setTimeout(120_000)
     await page.setViewportSize({ width, height: 844 })

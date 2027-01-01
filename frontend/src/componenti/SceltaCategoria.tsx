@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { useCatalogo } from '@/dati/catalogo.ts'
 import { creaCategoria } from '@/dati/categorie.tsx'
 import { messaggioErrore } from '@/dati/errori.ts'
@@ -14,8 +14,11 @@ const TITOLO = 'text-[1.375rem] outline-none'
 const VOCI_POSTO = POSTI.map((p) => ({ valore: p, nome: NOMI_POSTI[p] }))
 const disegnoDi = (v: VoceCategoria): Categoria => (v.mia ? v.icona : v.chiave)
 
+/** Il posto c'è solo se la categoria è stata creata adesso. */
+type Scegli = (c: Categoria, posto?: Posto) => void
+
 /** Apre l'elenco nella stessa finestra. Serve <Finestra> intorno. */
-export function CampoCategoria({ valore, nome, onCambia }: { valore: Categoria; nome: string; onCambia: (c: Categoria) => void }) {
+export function CampoCategoria({ valore, nome, onCambia }: { valore: Categoria; nome: string; onCambia: Scegli }) {
   const { vai } = useFinestra(), voce = useCatalogo().di(valore), id = useId()
   return (
     <div className="flex flex-col gap-1">
@@ -38,7 +41,7 @@ interface ProprietaElenco {
   nome: string
   /** Per scegliere solo il disegno di una categoria nuova. */
   soloIcone?: boolean
-  onScelta: (c: Categoria) => void
+  onScelta: Scegli
 }
 
 function ElencoCategorie({ titolo, scelta, nome, soloIcone = false, onScelta }: ProprietaElenco) {
@@ -57,8 +60,8 @@ function ElencoCategorie({ titolo, scelta, nome, soloIcone = false, onScelta }: 
   // Con Tab si entra una volta sola nell'elenco: sulla voce scelta, o sulla prima.
   const ingresso = gruppi.flatMap(([g, l]) => l.map((v) => [g, v.chiave] as const)).find(([, c], _, tutte) => c === scelta || !tutte.some((t) => t[1] === scelta))
 
-  const scegli = (c: Categoria) => { onScelta(c); torna() }
-  const crea = () => { vai('Nuova categoria', <NuovaCategoria nome={cercato} onFatta={(c) => { torna(); scegli(c) }} />) }
+  const scegli: Scegli = (...c) => { onScelta(...c); torna() }
+  const crea = () => { vai('Nuova categoria', <NuovaCategoria nome={cercato} onFatta={(...c) => { torna(); scegli(...c) }} />) }
   const nellaRicerca = (e: KeyboardEvent<HTMLInputElement>) => {
     const prima = elenco.current?.querySelector<HTMLElement>('[role=option]')
     if (!prima) return
@@ -167,7 +170,7 @@ function frecce(e: KeyboardEvent<HTMLElement>) {
 }
 
 /** Nome, icona, posto e durata. onFatta riceve la categoria creata, o quella che c'era già. */
-export function NuovaCategoria({ nome: iniziale, onFatta, onAnnulla }: { nome: string; onFatta: (c: Categoria) => void; onAnnulla?: () => void }) {
+export function NuovaCategoria({ nome: iniziale, onFatta, onAnnulla }: { nome: string; onFatta: Scegli; onAnnulla?: () => void }) {
   const { vai, torna } = useFinestra(), catalogo = useCatalogo()
   const [nome, scriviNome] = useState(iniziale.charAt(0).toUpperCase() + iniziale.slice(1))
   // Finché non si toccano, icona, posto e giorni seguono il nome.
@@ -177,6 +180,8 @@ export function NuovaCategoria({ nome: iniziale, onFatta, onAnnulla }: { nome: s
   const [errori, segnala] = useState<{ nome?: string | undefined; giorni?: string | undefined; altro?: string }>({})
   const [inCorso, segnaCorso] = useState(false)
   const modulo = useRef<HTMLFormElement>(null)
+  const qui = useRef(false)
+  useEffect(() => { qui.current = true; return () => { qui.current = false } }, [])
 
   const vicina = catalogo.simili(nome)[0] ?? catalogo.di('altro')
   const b = {
@@ -196,7 +201,9 @@ export function NuovaCategoria({ nome: iniziale, onFatta, onAnnulla }: { nome: s
     }
     segnaCorso(true)
     try {
-      onFatta(await creaCategoria({ ...b, giorni: n }))
+      const chiave = await creaCategoria({ ...b, giorni: n })
+      // Chi intanto ha annullato non se la deve ritrovare scelta.
+      if (qui.current) onFatta(chiave, b.posto)
     } catch (e) {
       segnala({ altro: messaggioErrore(e) })
       segnaCorso(false)

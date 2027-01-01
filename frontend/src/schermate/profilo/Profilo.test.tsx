@@ -170,7 +170,7 @@ test('rimuovere: si spiega, errore e nuovo tentativo, due tocchi una chiamata so
   const { user } = mostra(casa([ANNA, BRUNO]))
   await user.click(sezione().getByRole('button', { name: /Bruno/ }))
   expect(finestra().getByRole('heading', { name: 'Rimuovi Bruno dal frigo?' })).toBeTruthy()
-  expect(finestra().getByText('Non vedrà più questi prodotti e riceverà un frigo nuovo e vuoto. Ciò che ha aggiunto resta qui. Per rientrare serve un altro invito.')).toBeTruthy()
+  expect(finestra().getByText('Non vedrà più questi prodotti e riceverà un frigo nuovo e vuoto. Ciò che ha aggiunto resta qui. Gli inviti non ancora usati smettono di valere: per rientrare ne serve uno nuovo.')).toBeTruthy()
   await user.dblClick(bottone('Rimuovi'))
   expect(rete.rimuoviPersona).toHaveBeenCalledExactlyOnceWith('b')
   expect(bottone('Un momento…')).toBeTruthy()

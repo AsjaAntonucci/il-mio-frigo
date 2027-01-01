@@ -71,7 +71,7 @@ export function Voce({ a, titolo, sotto, fuori = false }: { a: string; titolo: s
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5 flex-none"><path d={fuori ? 'M8 16 17 7M9 7h8v8' : 'm9 6 6 6-6 6'} /></svg>
     </>
   )
-  return <li>{fuori ? <a href={a} target="_blank" rel="noreferrer" className={classi}>{dentro}</a> : <Link to={a} className={classi}>{dentro}</Link>}</li>
+  return <li>{fuori ? <a href={a} {...(!a.startsWith('mailto:') && { target: '_blank', rel: 'noreferrer' })} className={classi}>{dentro}</a> : <Link to={a} className={classi}>{dentro}</Link>}</li>
 }
 
 /** Per gli elenchi di ricette e spesa, dentro <Elenco>. */

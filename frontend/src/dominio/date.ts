@@ -74,3 +74,8 @@ export function statoScadenza(scadenza: DataIso, oggi: DataIso): StatoScadenza {
   const n = giorniTra(oggi, scadenza)
   return n < 0 ? 'scaduto' : n <= GIORNI_PRESTO ? 'presto' : 'bene'
 }
+
+const { compare } = new Intl.Collator('it')
+/** L'ordine dei ripiani. */
+export const perScadenza = (a: { nome: string; scadenza: DataIso }, b: { nome: string; scadenza: DataIso }): number =>
+  a.scadenza < b.scadenza ? -1 : a.scadenza > b.scadenza ? 1 : compare(a.nome, b.nome)

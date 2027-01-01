@@ -114,6 +114,7 @@ function Account({ avviso }: { avviso: string }) {
           <Voce a="/profilo/password" titolo="Cambia password" />
           {vecchi && <Voce a="/importa" titolo="Copia i prodotti della 3.1" sotto={`${prodottiESpesa(vecchi.articoli.length, vecchi.spesa.length) || 'Consumi e sprechi'} su questo dispositivo`} />}
           <Comando titolo="Scarica i miei dati" sotto="Prodotti, spesa, consumi e sprechi" onApri={() => { void scarica() }} />
+          <Voce a="/profilo/privacy" titolo="Privacy" sotto="Che cosa si salva e dove" />
           <Voce a="/profilo/licenze" titolo="Fonti e licenze" />
           <Voce a="/profilo/elimina" titolo="Elimina account" />
         </Elenco>

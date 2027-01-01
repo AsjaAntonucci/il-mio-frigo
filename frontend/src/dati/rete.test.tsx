@@ -146,3 +146,12 @@ test('accesso chiuso dal server, scoperto prima da un\'altra scheda: la bozza di
   expect(schermo.current.io.stato).toBe('fuori')
   expect(sessionStorage.getItem('frigo4.bozza')).not.toBeNull()
 })
+test('due tocchi di fila mettono nella spesa una voce sola', async () => {
+  dentro(ORA() + 3600)
+  copia([])
+  const { aggiungiAllaSpesa } = await apri()
+  const esiti = Promise.all([aggiungiAllaSpesa('caffè'), aggiungiAllaSpesa('Caffe'), aggiungiAllaSpesa('Pane')])
+  await passa(100)
+  await esiti
+  expect(scritte).toEqual(['POST', 'POST'])
+})

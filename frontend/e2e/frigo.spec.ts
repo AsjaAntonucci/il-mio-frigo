@@ -323,6 +323,9 @@ test('dettaglio: data, chi l\'ha aggiunto, consiglio, e i pulsanti al loro posto
   for (const [width, height] of MISURE) {
     await page.setViewportSize({ width, height })
     await controllaAperta(page)
+    // In orizzontale non c'è posto per tutto: i pulsanti vengono dopo, non sopra "Quanti ne togli".
+    const quanti = await finestra(page).getByRole('group', { name: 'Quanti ne togli' }).boundingBox(), barra = await finestra(page).locator('[data-barra]').boundingBox()
+    expect((quanti?.y ?? 999) + (quanti?.height ?? 999)).toBeLessThanOrEqual(barra?.y ?? 0)
     await page.screenshot({ path: `test-results/viste/${width}-dettaglio-azioni.png` })
   }
 })
@@ -332,6 +335,12 @@ test('avviso all\'apertura: una volta per soglia', async ({ page }) => {
   const avviso = page.getByRole('main').locator('.avviso')
   await expect(avviso).toHaveText('Scaduti: Mozzarella. Scadono oggi: Petto di pollo. Domani: Zucchine. Entro 3 giorni: Latte intero.')
   await controllaAperta(page)
+  // Mentre si cerca non c'entra; dopo torna.
+  await page.getByRole('searchbox').fill('tartufo')
+  await expect(page.getByText('Nessun prodotto trovato')).toBeVisible()
+  await expect(avviso).toHaveCount(0)
+  await page.getByRole('searchbox').fill('')
+  await expect(avviso).toBeVisible()
   // Resta finché si guarda il frigo, anche dopo aver aperto un prodotto.
   await apri(page, /Mozzarella/)
   await finestra(page).getByRole('button', { name: 'Buttato' }).click()

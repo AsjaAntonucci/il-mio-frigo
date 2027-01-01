@@ -36,3 +36,8 @@ test('dal prodotto alla bozza e ritorno non si perde niente', () => {
   const a = { ...dati, versione: 3, creato_da: null, creato_il: '', modificato_da: null }
   expect(perIlDatabase(daArticolo(a), '2027-01-02')).toEqual(dati)
 })
+test('una categoria appena creata porta con sé il suo posto, se non lo si è già scelto', () => {
+  const nuova = 'miaabcdefghijkl'
+  expect(scegliCategoria(nuovaBozza(null), nuova, CATALOGO, 'dispensa').dati.posto).toBe('dispensa')
+  expect(scegliCategoria(scegliPosto(nuovaBozza(null), 'freezer'), nuova, CATALOGO, 'dispensa').dati.posto).toBe('freezer')
+})

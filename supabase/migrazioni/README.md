@@ -2,7 +2,7 @@
 
 `../schema.sql` è lo schema della 3.0. Le migrazioni si applicano dopo, nell'ordine di questa pagina, anche su un archivio nuovo.
 
-Le tabelle della 4.0 stanno in `../migrations/`, la cartella che usa lo strumento di Supabase. **Non sono ancora applicate in produzione.**
+Le tabelle della 4.0 stanno in `../migrations/`, la cartella che usa lo strumento di Supabase. Sono applicate in produzione fino alla 6.
 
 | Migrazione | Stato in produzione | Annulla |
 |---|---|---|

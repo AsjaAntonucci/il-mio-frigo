@@ -29,7 +29,6 @@ export function Aggiungi() {
   if (!esiste) return <Navigate to="/aggiungi" replace />
 
   const salvato = (a: Salvato) => {
-    cancellaBozza(a.id)
     segna((prima) => [...prima.filter((x) => x.id !== a.id), a])
     // Al posto della scheda: Indietro non riapre un prodotto già salvato.
     void vai('/aggiungi/fatto', { replace: true })
@@ -72,9 +71,10 @@ function Compila({ codice, onSalvato }: { codice: string | null; onSalvato: (a: 
   const [annuncio, annuncia] = useState('')
   const annulla = () => { cancellaBozza(); void chiudi() }
   const salvato = (a: Salvato) => {
+    // Con il suo id: unendola a un prodotto che c'era già, quello salvato è l'altro.
+    if (scheda) cancellaBozza(scheda.bozza.id)
     if (aperta.current) { onSalvato(a); return }
     // Chi intanto è uscito non va riportato qui: basta dirglielo.
-    cancellaBozza(a.id)
     avvisa(`${a.nome}: nel frigo`)
   }
   return (

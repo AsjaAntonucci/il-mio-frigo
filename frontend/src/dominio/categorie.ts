@@ -228,8 +228,8 @@ export function creaCatalogo(mie: readonly CategoriaMia[]): Catalogo {
     reparti: [...(proprie.length > 0 ? [MIE] : []), ...Object.keys(REPARTI)],
     tutte, di, indovina, simili, cerca,
     conNome: (nome) => tutte.find((v) => semplice(v.nome) === semplice(nome)),
-    // Ciò che è surgelato sta in freezer, qualunque cibo sia.
-    postoPer: (nome, tag, c) => (/surgelat|congelat[ioae](?![a-z])/i.test(nome) || tag.includes('en:frozen-foods') ? 'freezer' : di(c).posto),
+    // Ciò che è surgelato sta in freezer, qualunque cibo sia. "Decongelato" vuol dire il contrario.
+    postoPer: (nome, tag, c) => (/surgelat|(?<![a-z])congelat[ioae](?![a-z])/i.test(nome) || tag.includes('en:frozen-foods') ? 'freezer' : di(c).posto),
     scadenzaTipica: (c, posto, oggi) => aggiungiGiorni(oggi, posto === 'freezer' ? di(c).freezer : di(c).giorni),
     iconaPer: (nome, c) => {
       const cosa = `${c}|${nome}`

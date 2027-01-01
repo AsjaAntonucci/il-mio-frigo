@@ -46,9 +46,10 @@ test.each([['over_email_send_rate_limit', true], ['user_already_exists', true], 
   },
 )
 test('errori del database: rete, frigo pieno, tutto il resto', () => {
-  const e = (codice: string, stato: number) => erroreDati({ code: codice, message: 'Original English text' }, stato)
+  const e = (codice: string, stato: number, message = 'Original English text') => erroreDati({ code: codice, message }, stato)
   expect(e('', 0)).toMatchObject({ tipo: 'rete', message: 'Non riesco a collegarmi. Controlla la rete e riprova.' })
-  expect(e('PT409', 409)).toMatchObject({ tipo: 'pieno', message: 'Il frigo è pieno: al massimo 1000 prodotti.' })
+  expect(e('PT409', 409, 'frigo_cambiato')).toMatchObject({ tipo: 'server' })
+  expect(e('PT409', 409, 'frigo_pieno')).toMatchObject({ tipo: 'pieno', message: 'Il frigo è pieno: al massimo 1000 prodotti.' })
   expect(e('42501', 403)).toMatchObject({ tipo: 'server', message: 'Qualcosa non ha funzionato. Riprova tra poco.' })
   expect(messaggioErrore(new ErroreDati('pieno'))).toBe('Il frigo è pieno: al massimo 1000 prodotti.')
 })

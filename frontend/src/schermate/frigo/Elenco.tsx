@@ -69,7 +69,7 @@ function Pieno({ dati }: { dati: Articoli }) {
         <Scelta legenda="Mostra" voci={VOCI} scelta={posto ?? 'tutto'} onCambia={(v) => { scegli(postoDa(v)) }} />
       </Intestazione>
       <NonAggiornato dati={dati} />
-      <Avviso articoli={articoli} oggi={oggi} />
+      <Avviso articoli={articoli} oggi={oggi} nascosto={filtrato} />
       {visibili.length > 0
         ? <Ripiani articoli={visibili} oggi={oggi} onApri={apri} filtrato={filtrato} {...(nuovi && { nuovi })} />
         : <Stato tipo="vuoto" titolo="Nessun prodotto trovato" testo="Prova con un'altra parola o un altro posto." azione={<Bottone tipo="modifica" onClick={togli}>Togli i filtri</Bottone>} />}

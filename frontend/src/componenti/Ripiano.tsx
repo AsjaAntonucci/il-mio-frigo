@@ -1,5 +1,5 @@
 import type { Articolo } from '@/dominio/articolo.ts'
-import { type DataIso, GIORNI_PRESTO, type StatoScadenza, statoScadenza } from '@/dominio/date.ts'
+import { type DataIso, GIORNI_PRESTO, perScadenza, type StatoScadenza, statoScadenza } from '@/dominio/date.ts'
 import { Cartellino } from './Cartellino.tsx'
 import { IconaProdotto } from './IconaProdotto.tsx'
 
@@ -8,9 +8,6 @@ const TESTI: Record<StatoScadenza, { titolo: string; nota: string }> = {
   presto: { titolo: 'Scade presto', nota: `Entro ${GIORNI_PRESTO} giorni` },
   bene: { titolo: 'Più avanti', nota: `Dopo ${GIORNI_PRESTO} giorni` },
 }
-const { compare } = new Intl.Collator('it')
-const perScadenza = (a: Articolo, b: Articolo) =>
-  a.scadenza < b.scadenza ? -1 : a.scadenza > b.scadenza ? 1 : compare(a.nome, b.nome)
 
 interface Proprieta {
   stato: StatoScadenza
