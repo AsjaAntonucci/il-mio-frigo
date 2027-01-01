@@ -439,13 +439,13 @@ cercaProdotto(codice): Promise<{esito:'trovato', prodotto: Trovato} | {esito:'sc
 ### Compito 16: verifica finale e pubblicazione
 **File:** `src/schermate/profilo/Privacy.tsx`, `.github/workflows/{prove,salute}.yml`, `tools/copia-database.sh`, `README.md`, `CHANGELOG.md`, `docs/piano-modifiche.md`
 - [x] Privacy: dati raccolti, dove stanno, chi li tratta, come scaricarli ed eliminarli. Si apre dal Profilo e da "Crea account". Testo controllato sul codice. (2027-01-01)
-- [ ] Nome di chi gestisce i dati ed email di contatto: `VITE_TITOLARE` e `VITE_CONTATTO` in `frontend/.env.production`. Li dà l'utente, sono pubblici. Finché mancano la pagina rimanda alle segnalazioni su GitHub.
+- [x] Contatto nella pagina Privacy: l'utente ha scelto il rimando alle segnalazioni su GitHub (2027-01-01). Per mettere nome ed email bastano `VITE_TITOLARE` e `VITE_CONTATTO` in `frontend/.env.production`: saranno pubblici.
 - [x] `prove.yml` esegue tutte le prove a ogni push. `salute.yml` controlla ogni giorno che sito e archivio rispondano. `copia-database.sh` salva fuori dal repository e toglie le copie più vecchie di 30 giorni. (2027-01-01)
 - [x] Review di tutto il codice con `open-code-review-delegate` e dell'interfaccia con `unslop-anything`: niente di critico o alto. Better Design non è stato autorizzato, quindi non fatto. (2027-01-01)
 - [x] Prove complete: `frontend` (unità, flussi, accessibilità), permessi, archivio, prove della 3.1. (2027-01-01)
 - [x] Telefono virtuale (Android 14, Chrome 113): avviso delle scadenze, finestra e pagine in orizzontale, Privacy, app chiusa e riaperta. (2027-01-01)
 - [x] Versione 4.0.0 e voce nel `CHANGELOG`. (2027-01-01)
-- [ ] Migrazione 7 (inviti dopo una rimozione) da applicare al progetto vero, **prima** di pubblicare: il testo della finestra "Rimuovi" la dà per fatta. Per tornare indietro si rimette `rimuovi_membro` com'è nella migrazione 2, con `create or replace`.
+- [x] Migrazione 7 (inviti dopo una rimozione) applicata al progetto vero (2027-01-01): da qui in poi non si modifica. Per tornare indietro si rimette `rimuovi_membro` com'è nella migrazione 2, con `create or replace`.
 
 #### Diario del compito 16 (2027-01-01)
 | Scelta o scoperta | Perché |
